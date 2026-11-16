@@ -1,0 +1,27 @@
+# Secrets and credentials: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*credentials*
+*keys*
+!.gitignore
+
+# Build artifacts
+build/
+package/
+*.zip
+out.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

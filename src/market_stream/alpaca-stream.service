@@ -1,0 +1,17 @@
+# /etc/systemd/system/alpaca-stream.service
+[Unit]
+Description=Alpaca Real-Time Market Data Stream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user
+EnvironmentFile=/etc/alpaca.env
+ExecStart=/home/ec2-user/venv/bin/python /home/ec2-user/stream_alpaca.py
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
