@@ -3,6 +3,7 @@ import { Construct } from 'constructs';
 import { FidelityNetworkStack } from './network-stack';
 import { FidelityDataStack } from './data-stack';
 import { FidelityIngestStack } from './ingest-stack';
+import { FidelityStreamStack } from './stream-stack';
 
 /**
  * The application stacks, grouped so CDK Pipelines can deploy them together.
@@ -16,6 +17,7 @@ export class FidelityAppStage extends cdk.Stage {
   public readonly networkStack: FidelityNetworkStack;
   public readonly dataStack: FidelityDataStack;
   public readonly ingestStack: FidelityIngestStack;
+  public readonly streamStack: FidelityStreamStack;
 
   constructor(scope: Construct, id: string, props?: cdk.StageProps) {
     super(scope, id, props);
@@ -28,6 +30,9 @@ export class FidelityAppStage extends cdk.Stage {
     });
     this.ingestStack = new FidelityIngestStack(this, 'FidelityIngestStack', {
       stackName: 'FidelityIngestStack',
+    });
+    this.streamStack = new FidelityStreamStack(this, 'FidelityStreamStack', {
+      stackName: 'FidelityStreamStack',
     });
   }
 }
