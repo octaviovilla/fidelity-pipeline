@@ -1,0 +1,345 @@
+import * as cdk from 'aws-cdk-lib/core';
+import { Template, Match } from 'aws-cdk-lib/assertions';
+import { FidelityDataStack } from '../lib/data-stack';
+import { FidelityIngestStack } from '../lib/ingest-stack';
+import { FidelityNetworkStack } from '../lib/network-stack';
+
+// Skip Docker bundling during unit tests.
+// CDK only bundles stacks whose names match patterns in the BUNDLING_STACKS
+// context key. An empty array makes CDK skip all bundling.
+process.env.CDK_DEFAULT_ACCOUNT = '111122223333';
+process.env.CDK_DEFAULT_REGION  = 'us-east-1';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+const env = { account: '111122223333', region: 'us-east-1' };
+
+function makeApp(): cdk.App {
+  return new cdk.App({
+    context: {
+      // Skip Docker asset bundling during unit tests.
+      'aws:cdk:bundling-stacks': [],
+      // Provide dummy VPC lookup result so the network stack doesn't need live AWS.
+      'vpc-provider:account=111122223333:filter.isDefault=true:region=us-east-1:returnAsymmetricSubnets=true': {
+        vpcId: 'vpc-12345',
+        vpcCidrBlock: '172.31.0.0/16',
+        availabilityZones: ['us-east-1a'],
+        subnetGroups: [
+          {
+            type: 'Public',
+            name: 'Public',
+            subnets: [
+              {
+                subnetId: 'subnet-11111',
+                cidr: '172.31.0.0/20',
+                availabilityZone: 'us-east-1a',
+                routeTableId: 'rtb-aaaa',
+              },
+            ],
+          },
+        ],
+      },
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// FidelityDataStack
+// ---------------------------------------------------------------------------
+
+describe('FidelityDataStack', () => {
+  let template: Template;
+
+  beforeAll(() => {
+    const app = makeApp();
+    const stack = new FidelityDataStack(app, 'FidelityDataStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  test('creates FidelityHoldings table with correct key schema', () => {
+    template.hasResourceProperties('AWS::DynamoDB::Table', {
+      TableName: 'FidelityHoldings',
+      KeySchema: [
+        { AttributeName: 'account_id',    KeyType: 'HASH'  },
+        { AttributeName: 'snapshot_time', KeyType: 'RANGE' },
+      ],
+      AttributeDefinitions: Match.arrayWith([
+        { AttributeName: 'account_id',    AttributeType: 'S' },
+        { AttributeName: 'snapshot_time', AttributeType: 'S' },
+      ]),
+    });
+  });
+
+  test('FidelityHoldings uses PAY_PER_REQUEST billing', () => {
+    template.hasResourceProperties('AWS::DynamoDB::Table', {
+      TableName: 'FidelityHoldings',
+      BillingMode: 'PAY_PER_REQUEST',
+    });
+  });
+
+  test('FidelityHoldings has RETAIN deletion policy', () => {
+    template.hasResource('AWS::DynamoDB::Table', {
+      Properties:     { TableName: 'FidelityHoldings' },
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
+  });
+
+  test('creates MarketTicks table with correct key schema', () => {
+    template.hasResourceProperties('AWS::DynamoDB::Table', {
+      TableName: 'MarketTicks',
+      KeySchema: [
+        { AttributeName: 'symbol',    KeyType: 'HASH'  },
+        { AttributeName: 'timestamp', KeyType: 'RANGE' },
+      ],
+      AttributeDefinitions: Match.arrayWith([
+        { AttributeName: 'symbol',    AttributeType: 'S' },
+        { AttributeName: 'timestamp', AttributeType: 'S' },
+      ]),
+    });
+  });
+
+  test('MarketTicks uses PAY_PER_REQUEST billing', () => {
+    template.hasResourceProperties('AWS::DynamoDB::Table', {
+      TableName: 'MarketTicks',
+      BillingMode: 'PAY_PER_REQUEST',
+    });
+  });
+
+  test('MarketTicks has RETAIN deletion policy', () => {
+    template.hasResource('AWS::DynamoDB::Table', {
+      Properties:     { TableName: 'MarketTicks' },
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
+  });
+
+  test('no IAM roles are created by FidelityDataStack', () => {
+    template.resourceCountIs('AWS::IAM::Role', 0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FidelityIngestStack
+// ---------------------------------------------------------------------------
+
+describe('FidelityIngestStack', () => {
+  let template: Template;
+
+  beforeAll(() => {
+    const app = makeApp();
+    const stack = new FidelityIngestStack(app, 'FidelityIngestStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  test('Lambda has correct function name and handler', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      FunctionName: 'PullFidelityPortfolio',
+      Handler: 'lambda_function.lambda_handler',
+    });
+  });
+
+  test('Lambda uses python3.15 runtime', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Runtime: 'python3.15',
+    });
+  });
+
+  test('Lambda uses arm64 architecture', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Architectures: ['arm64'],
+    });
+  });
+
+  test('Lambda has 128 MB memory', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      MemorySize: 128,
+    });
+  });
+
+  test('Lambda has 30 second timeout', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Timeout: 30,
+    });
+  });
+
+  test('Lambda has 512 MB ephemeral storage', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      EphemeralStorage: { Size: 512 },
+    });
+  });
+
+  test('Lambda has SNAPTRADE_SECRET_ID environment variable', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Environment: {
+        Variables: {
+          SNAPTRADE_SECRET_ID: 'fidelity-pipeline/snaptrade',
+        },
+      },
+    });
+  });
+
+  test('Lambda role references the existing TradingPipelineRole (not created)', () => {
+    // The role ARN should contain TradingPipelineRole, not be a generated resource.
+    const resources = template.toJSON().Resources;
+    const lambdaResources = Object.values(resources).filter(
+      (r: any) => r.Type === 'AWS::Lambda::Function',
+    ) as any[];
+    expect(lambdaResources.length).toBeGreaterThan(0);
+    const roleField = JSON.stringify(lambdaResources[0].Properties.Role);
+    expect(roleField).toContain('TradingPipelineRole');
+  });
+
+  test('log group has RETAIN deletion policy', () => {
+    template.hasResource('AWS::Logs::LogGroup', {
+      Properties:     { LogGroupName: '/aws/lambda/PullFidelityPortfolio' },
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
+  });
+
+  test('log group has no retention period (matches live never-expire setting)', () => {
+    // INFINITE retention means no RetentionInDays property in CloudFormation.
+    const resources = template.toJSON().Resources;
+    const logGroupResources = Object.values(resources).filter(
+      (r: any) =>
+        r.Type === 'AWS::Logs::LogGroup' &&
+        r.Properties?.LogGroupName === '/aws/lambda/PullFidelityPortfolio',
+    ) as any[];
+    expect(logGroupResources.length).toBe(1);
+    expect(logGroupResources[0].Properties.RetentionInDays).toBeUndefined();
+  });
+
+  test('EventBridge schedule has correct expression and timezone', () => {
+    template.hasResourceProperties('AWS::Scheduler::Schedule', {
+      Name: 'HourlyFidelitySnapshot',
+      ScheduleExpression: 'cron(0 * * * ? *)',
+      ScheduleExpressionTimezone: 'America/Los_Angeles',
+    });
+  });
+
+  test('schedule FlexibleTimeWindow is OFF', () => {
+    template.hasResourceProperties('AWS::Scheduler::Schedule', {
+      FlexibleTimeWindow: { Mode: 'OFF' },
+    });
+  });
+
+  test('schedule retry policy has 0 retries and 86400 s max event age', () => {
+    template.hasResourceProperties('AWS::Scheduler::Schedule', {
+      Target: {
+        RetryPolicy: {
+          MaximumRetryAttempts: 0,
+          MaximumEventAgeInSeconds: 86400,
+        },
+      },
+    });
+  });
+
+  test('schedule is ENABLED', () => {
+    template.hasResourceProperties('AWS::Scheduler::Schedule', {
+      State: 'ENABLED',
+    });
+  });
+
+  test('schedule references the existing scheduler role (not created)', () => {
+    const resources = template.toJSON().Resources;
+    const scheduleResources = Object.values(resources).filter(
+      (r: any) => r.Type === 'AWS::Scheduler::Schedule',
+    ) as any[];
+    expect(scheduleResources.length).toBe(1);
+    const roleArn = scheduleResources[0].Properties.Target.RoleArn;
+    expect(roleArn).toContain('Amazon_EventBridge_Scheduler_LAMBDA_70c67dd07f');
+  });
+
+  test('no IAM roles are created by FidelityIngestStack', () => {
+    template.resourceCountIs('AWS::IAM::Role', 0);
+  });
+
+  test('no Secrets Manager secrets are created by FidelityIngestStack', () => {
+    template.resourceCountIs('AWS::SecretsManager::Secret', 0);
+  });
+
+  test('Lambda has RETAIN deletion policy (required for cdk import)', () => {
+    template.hasResource('AWS::Lambda::Function', {
+      Properties:     { FunctionName: 'PullFidelityPortfolio' },
+      DeletionPolicy: 'Retain',
+    });
+  });
+
+  test('schedule has RETAIN deletion policy (required for cdk import)', () => {
+    template.hasResource('AWS::Scheduler::Schedule', {
+      Properties:     { Name: 'HourlyFidelitySnapshot' },
+      DeletionPolicy: 'Retain',
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FidelityNetworkStack
+// ---------------------------------------------------------------------------
+
+describe('FidelityNetworkStack', () => {
+  let template: Template;
+
+  beforeAll(() => {
+    const app = makeApp();
+    const stack = new FidelityNetworkStack(app, 'FidelityNetworkStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  test('no FlowLog resource created by default (manageFlowLog is false)', () => {
+    template.resourceCountIs('AWS::EC2::FlowLog', 0);
+  });
+
+  test('placeholder WaitConditionHandle is present (prevents empty-Resources rejection)', () => {
+    template.resourceCountIs('AWS::CloudFormation::WaitConditionHandle', 1);
+  });
+
+  test('no IAM roles are created by FidelityNetworkStack', () => {
+    template.resourceCountIs('AWS::IAM::Role', 0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// manageFlowLog flag
+// ---------------------------------------------------------------------------
+
+describe('FidelityNetworkStack with manageFlowLog=true', () => {
+  let template: Template;
+
+  beforeAll(() => {
+    const app = new cdk.App({
+      context: {
+        'aws:cdk:bundling-stacks': [],
+        manageFlowLog: 'true',
+        'vpc-provider:account=111122223333:filter.isDefault=true:region=us-east-1:returnAsymmetricSubnets=true': {
+          vpcId: 'vpc-12345',
+          vpcCidrBlock: '172.31.0.0/16',
+          availabilityZones: ['us-east-1a'],
+          subnetGroups: [
+            {
+              type: 'Public',
+              name: 'Public',
+              subnets: [
+                {
+                  subnetId: 'subnet-11111',
+                  cidr: '172.31.0.0/20',
+                  availabilityZone: 'us-east-1a',
+                  routeTableId: 'rtb-aaaa',
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    const stack = new FidelityNetworkStack(app, 'FidelityNetworkStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  test('FlowLog resource IS created when manageFlowLog=true', () => {
+    template.resourceCountIs('AWS::EC2::FlowLog', 1);
+  });
+});

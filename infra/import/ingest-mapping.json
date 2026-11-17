@@ -1,0 +1,5 @@
+{
+  "PullPortfolioLogGroupB4988E41": { "LogGroupName": "/aws/lambda/PullFidelityPortfolio" },
+  "PullFidelityPortfolio5AA6CB01": { "FunctionName": "PullFidelityPortfolio" },
+  "HourlyFidelitySnapshot": { "Name": "HourlyFidelitySnapshot" }
+}

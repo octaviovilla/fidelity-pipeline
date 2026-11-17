@@ -25,3 +25,16 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# CDK / Node
+*.d.ts
+*.js
+!jest.config.js
+node_modules/
+.cdk.staging/
+cdk.out/
+
+# CDK infra explicit paths
+infra/node_modules/
+infra/cdk.out/
+infra/cdk.context.json
