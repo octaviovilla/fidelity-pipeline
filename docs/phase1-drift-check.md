@@ -62,7 +62,7 @@
 
 ## Must fix before import (Phase 2)
 
-1. **Add `RemovalPolicy.RETAIN` to the Lambda and the schedule.** CloudFormation import requires a `DeletionPolicy` on **every** resource being imported. The tables and log group have it; `PullFidelityPortfolio` and `HourlyFidelitySnapshot` don't yet. Without it, `cdk import` refuses to run.
+1. ✅ **Fixed 2026-11-16:** `RemovalPolicy.RETAIN` added to `PullFidelityPortfolio` and `HourlyFidelitySnapshot` (CloudFormation import requires a `DeletionPolicy` on every imported resource). Covered by 2 new tests.
 2. **Deploy `FidelityNetworkStack` normally, not with import.** An import operation can't create new resources at the same time, and this stack only contains the new placeholder. Import only the Data and Ingest stacks.
 
 ## Known differences (acceptable)

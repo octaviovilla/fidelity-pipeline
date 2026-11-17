@@ -81,6 +81,10 @@ export class FidelityIngestStack extends cdk.Stack {
       },
     });
 
+    // CloudFormation import requires a DeletionPolicy on every imported
+    // resource. RETAIN also means deleting the stack never deletes the Lambda.
+    pullPortfolioFn.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+
     // -----------------------------------------------------------------------
     // EventBridge Scheduler: HourlyFidelitySnapshot
     // Live: cron(0 * * * ? *), America/Los_Angeles, FlexibleTimeWindow OFF,
@@ -90,7 +94,7 @@ export class FidelityIngestStack extends cdk.Stack {
     const schedulerRoleArn =
       `arn:aws:iam::${this.account}:role/service-role/Amazon_EventBridge_Scheduler_LAMBDA_70c67dd07f`;
 
-    new scheduler.CfnSchedule(this, 'HourlyFidelitySnapshot', {
+    const hourlySchedule = new scheduler.CfnSchedule(this, 'HourlyFidelitySnapshot', {
       name: 'HourlyFidelitySnapshot',
       scheduleExpression: 'cron(0 * * * ? *)',
       scheduleExpressionTimezone: 'America/Los_Angeles',
@@ -105,5 +109,8 @@ export class FidelityIngestStack extends cdk.Stack {
         },
       },
     });
+
+    // Required for cdk import (see above).
+    hourlySchedule.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
   }
 }

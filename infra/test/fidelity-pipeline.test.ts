@@ -260,6 +260,20 @@ describe('FidelityIngestStack', () => {
   test('no Secrets Manager secrets are created by FidelityIngestStack', () => {
     template.resourceCountIs('AWS::SecretsManager::Secret', 0);
   });
+
+  test('Lambda has RETAIN deletion policy (required for cdk import)', () => {
+    template.hasResource('AWS::Lambda::Function', {
+      Properties:     { FunctionName: 'PullFidelityPortfolio' },
+      DeletionPolicy: 'Retain',
+    });
+  });
+
+  test('schedule has RETAIN deletion policy (required for cdk import)', () => {
+    template.hasResource('AWS::Scheduler::Schedule', {
+      Properties:     { Name: 'HourlyFidelitySnapshot' },
+      DeletionPolicy: 'Retain',
+    });
+  });
 });
 
 // ---------------------------------------------------------------------------
