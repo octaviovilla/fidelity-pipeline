@@ -1,5 +1,6 @@
 {
   "app": "npx tsc && npx tsx bin/fidelity-pipeline.ts",
+  "versionReporting": false,
   "watch": {
     "include": [
       "**"
