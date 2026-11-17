@@ -181,15 +181,15 @@ describe('FidelityIngestStack', () => {
     });
   });
 
-  test('Lambda role references the existing TradingPipelineRole (not created)', () => {
-    // The role ARN should contain TradingPipelineRole, not be a generated resource.
-    const resources = template.toJSON().Resources;
-    const lambdaResources = Object.values(resources).filter(
+  test('Lambda uses the new PullPortfolioRole, not TradingPipelineRole', () => {
+    template.hasResourceProperties('AWS::IAM::Role', {
+      RoleName: 'PullPortfolioRole',
+    });
+    const fn = Object.values(template.toJSON().Resources).find(
       (r: any) => r.Type === 'AWS::Lambda::Function',
-    ) as any[];
-    expect(lambdaResources.length).toBeGreaterThan(0);
-    const roleField = JSON.stringify(lambdaResources[0].Properties.Role);
-    expect(roleField).toContain('TradingPipelineRole');
+    ) as any;
+    expect(JSON.stringify(fn.Properties.Role)).not.toContain('TradingPipelineRole');
+    expect(JSON.stringify(template.toJSON())).not.toContain('AmazonDynamoDBFullAccess');
   });
 
   test('log group has RETAIN deletion policy', () => {
@@ -200,16 +200,11 @@ describe('FidelityIngestStack', () => {
     });
   });
 
-  test('log group has no retention period (matches live never-expire setting)', () => {
-    // INFINITE retention means no RetentionInDays property in CloudFormation.
-    const resources = template.toJSON().Resources;
-    const logGroupResources = Object.values(resources).filter(
-      (r: any) =>
-        r.Type === 'AWS::Logs::LogGroup' &&
-        r.Properties?.LogGroupName === '/aws/lambda/PullFidelityPortfolio',
-    ) as any[];
-    expect(logGroupResources.length).toBe(1);
-    expect(logGroupResources[0].Properties.RetentionInDays).toBeUndefined();
+  test('log group keeps logs for 90 days', () => {
+    template.hasResourceProperties('AWS::Logs::LogGroup', {
+      LogGroupName: '/aws/lambda/PullFidelityPortfolio',
+      RetentionInDays: 90,
+    });
   });
 
   test('EventBridge schedule has correct expression and timezone', () => {
@@ -226,14 +221,15 @@ describe('FidelityIngestStack', () => {
     });
   });
 
-  test('schedule retry policy has 0 retries and 86400 s max event age', () => {
+  test('schedule retries twice and sends failures to the dead-letter queue', () => {
     template.hasResourceProperties('AWS::Scheduler::Schedule', {
       Target: {
-        RetryPolicy: {
-          MaximumRetryAttempts: 0,
-          MaximumEventAgeInSeconds: 86400,
-        },
+        RetryPolicy: { MaximumRetryAttempts: 2, MaximumEventAgeInSeconds: 3600 },
+        DeadLetterConfig: { Arn: Match.anyValue() },
       },
+    });
+    template.hasResourceProperties('AWS::SQS::Queue', {
+      QueueName: 'fidelity-hourly-snapshot-dlq',
     });
   });
 
@@ -243,18 +239,16 @@ describe('FidelityIngestStack', () => {
     });
   });
 
-  test('schedule references the existing scheduler role (not created)', () => {
-    const resources = template.toJSON().Resources;
-    const scheduleResources = Object.values(resources).filter(
-      (r: any) => r.Type === 'AWS::Scheduler::Schedule',
-    ) as any[];
-    expect(scheduleResources.length).toBe(1);
-    const roleArn = scheduleResources[0].Properties.Target.RoleArn;
-    expect(roleArn).toContain('Amazon_EventBridge_Scheduler_LAMBDA_70c67dd07f');
+  test('schedule uses the CDK-managed HourlySnapshotSchedulerRole', () => {
+    template.hasResourceProperties('AWS::IAM::Role', {
+      RoleName: 'HourlySnapshotSchedulerRole',
+    });
+    template.resourceCountIs('AWS::IAM::Role', 2);
   });
 
-  test('no IAM roles are created by FidelityIngestStack', () => {
-    template.resourceCountIs('AWS::IAM::Role', 0);
+  test('three alarms notify the fidelity-app-alerts topic', () => {
+    template.resourceCountIs('AWS::CloudWatch::Alarm', 3);
+    template.hasResourceProperties('AWS::SNS::Topic', { TopicName: 'fidelity-app-alerts' });
   });
 
   test('no Secrets Manager secrets are created by FidelityIngestStack', () => {
