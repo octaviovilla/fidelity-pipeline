@@ -3,6 +3,8 @@ import * as codebuild from 'aws-cdk-lib/aws-codebuild';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subscriptions from 'aws-cdk-lib/aws-sns-subscriptions';
+import * as events from 'aws-cdk-lib/aws-events';
+import * as targets from 'aws-cdk-lib/aws-events-targets';
 import * as codepipeline from 'aws-cdk-lib/aws-codepipeline';
 import {
   CodePipeline,
@@ -124,12 +126,45 @@ export class FidelityPipelineStack extends cdk.Stack {
     });
     alerts.addSubscription(new subscriptions.EmailSubscription(props.alertEmail));
 
-    pipeline.pipeline.notifyOn('PipelineNotifications', alerts, {
-      notificationRuleName: 'fidelity-pipeline-notifications',
-      events: [
-        codepipeline.PipelineNotificationEvents.PIPELINE_EXECUTION_FAILED,
-        codepipeline.PipelineNotificationEvents.MANUAL_APPROVAL_NEEDED,
-        codepipeline.PipelineNotificationEvents.PIPELINE_EXECUTION_SUCCEEDED,
+    // EventBridge rules instead of CodeStar Notifications (notifyOn), which
+    // failed with "Invalid request" on first use in this account.
+    const pipelineName = pipeline.pipeline.pipelineName;
+
+    new events.Rule(this, 'PipelineStateAlerts', {
+      ruleName: 'fidelity-pipeline-state',
+      eventPattern: {
+        source: ['aws.codepipeline'],
+        detailType: ['CodePipeline Pipeline Execution State Change'],
+        detail: { pipeline: [pipelineName], state: ['FAILED', 'SUCCEEDED'] },
+      },
+      targets: [
+        new targets.SnsTopic(alerts, {
+          message: events.RuleTargetInput.fromText(
+            `FidelityPipeline run ${events.EventField.fromPath('$.detail.state')} ` +
+            `(execution ${events.EventField.fromPath('$.detail.execution-id')})`,
+          ),
+        }),
+      ],
+    });
+
+    new events.Rule(this, 'PipelineApprovalAlerts', {
+      ruleName: 'fidelity-pipeline-approval',
+      eventPattern: {
+        source: ['aws.codepipeline'],
+        detailType: ['CodePipeline Action Execution State Change'],
+        detail: {
+          pipeline: [pipelineName],
+          state: ['STARTED'],
+          type: { category: ['Approval'] },
+        },
+      },
+      targets: [
+        new targets.SnsTopic(alerts, {
+          message: events.RuleTargetInput.fromText(
+            `FidelityPipeline is waiting for approval: ${events.EventField.fromPath('$.detail.action')}. ` +
+            'Open CodePipeline > FidelityPipeline in the AWS console to approve.',
+          ),
+        }),
       ],
     });
   }
