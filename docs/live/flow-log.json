@@ -1,0 +1,20 @@
+{
+    "FlowLogs": [
+        {
+            "CreationTime": "2026-11-16T07:09:44.176000+00:00",
+            "DeliverLogsPermissionArn": "arn:aws:iam::[ACCOUNT]:role/FidelityVpcFlowLogsRole",
+            "DeliverLogsStatus": "SUCCESS",
+            "FlowLogId": "fl-0effc84b997d0a75e",
+            "FlowLogStatus": "ACTIVE",
+            "LogGroupName": "/vpc/flowlogs/vpc-15105c71",
+            "ResourceId": "vpc-15105c71",
+            "TrafficType": "ALL",
+            "LogDestinationType": "cloud-watch-logs",
+            "LogFormat": "${version} ${account-id} ${interface-id} ${srcaddr} ${dstaddr} ${srcport} ${dstport} ${protocol} ${packets} ${bytes} ${start} ${end} ${action} ${log-status}",
+            "Tags": [
+                { "Key": "project", "Value": "fidelity-pipeline" }
+            ],
+            "MaxAggregationInterval": 600
+        }
+    ]
+}

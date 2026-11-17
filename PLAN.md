@@ -298,6 +298,7 @@ Fargate networking: a public subnet with a public IP (no NAT gateway, to keep co
 | SSH limited to EC2 Instance Connect range, VPC flow logs on | ✅ Done by hand. Must be added to CDK |
 | Account cleanup (edge-kafka, course leftovers, old keys) | ✅ Done. Nothing deleted was part of this plan |
 | First git commit | ❌ Not yet |
+| Phase 1: CDK app (Data, Ingest, Network stacks, 28 tests, synth OK) | ✅ Code done on branch `phase-1-cdk`, not deployed. See `docs/phase1-drift-check.md` (add RETAIN to the Lambda and schedule before import) |
 
 ### 17.2 Corrected resource inventory (replaces §3)
 

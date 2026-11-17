@@ -1,0 +1,43 @@
+{
+    "FunctionName": "PullFidelityPortfolio",
+    "FunctionArn": "arn:aws:lambda:us-east-1:[ACCOUNT]:function:PullFidelityPortfolio",
+    "Runtime": "python3.15",
+    "Role": "arn:aws:iam::[ACCOUNT]:role/TradingPipelineRole",
+    "Handler": "lambda_function.lambda_handler",
+    "CodeSize": 16367315,
+    "Description": "",
+    "Timeout": 30,
+    "MemorySize": 128,
+    "LastModified": "2026-11-16T06:37:02.000+0000",
+    "CodeSha256": "0OnRG7tFEzyBCr38YtW4Ntjyos9vz6LpWHm/RhCQz5M=",
+    "Version": "$LATEST",
+    "Environment": {
+        "Variables": {
+            "SNAPTRADE_SECRET_ID": "fidelity-pipeline/snaptrade"
+        }
+    },
+    "TracingConfig": {
+        "Mode": "PassThrough"
+    },
+    "RevisionId": "627e8e02-bae8-4250-b856-57bfd2573d3e",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "PackageType": "Zip",
+    "Architectures": [
+        "arm64"
+    ],
+    "EphemeralStorage": {
+        "Size": 512
+    },
+    "SnapStart": {
+        "ApplyOn": "None",
+        "OptimizationStatus": "Off"
+    },
+    "RuntimeVersionConfig": {
+        "RuntimeVersionArn": "arn:aws:lambda:us-east-1::runtime:014eace952a34bfe4ce9b81c1693daf36f37708028748ceb37e233343a0cf009"
+    },
+    "LoggingConfig": {
+        "LogFormat": "Text",
+        "LogGroup": "/aws/lambda/PullFidelityPortfolio"
+    }
+}

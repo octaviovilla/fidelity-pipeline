@@ -1,0 +1,15 @@
+{
+    "logGroups": [
+        {
+            "logGroupName": "/aws/lambda/PullFidelityPortfolio",
+            "creationTime": 1794709633757,
+            "metricFilterCount": 0,
+            "arn": "arn:aws:logs:us-east-1:[ACCOUNT]:log-group:/aws/lambda/PullFidelityPortfolio:*",
+            "storedBytes": 18789,
+            "logGroupClass": "STANDARD",
+            "logGroupArn": "arn:aws:logs:us-east-1:[ACCOUNT]:log-group:/aws/lambda/PullFidelityPortfolio",
+            "deletionProtectionEnabled": false,
+            "bearerTokenAuthenticationEnabled": false
+        }
+    ]
+}

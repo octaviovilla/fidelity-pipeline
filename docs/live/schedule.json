@@ -1,0 +1,23 @@
+{
+    "ActionAfterCompletion": "NONE",
+    "Arn": "arn:aws:scheduler:us-east-1:[ACCOUNT]:schedule/default/HourlyFidelitySnapshot",
+    "CreationDate": "2026-11-14T18:34:04.733000-08:00",
+    "Description": "",
+    "FlexibleTimeWindow": {
+        "Mode": "OFF"
+    },
+    "GroupName": "default",
+    "LastModificationDate": "2026-11-14T18:34:04.733000-08:00",
+    "Name": "HourlyFidelitySnapshot",
+    "ScheduleExpression": "cron(0 * * * ? *)",
+    "ScheduleExpressionTimezone": "America/Los_Angeles",
+    "State": "ENABLED",
+    "Target": {
+        "Arn": "arn:aws:lambda:us-east-1:[ACCOUNT]:function:PullFidelityPortfolio",
+        "RetryPolicy": {
+            "MaximumEventAgeInSeconds": 86400,
+            "MaximumRetryAttempts": 0
+        },
+        "RoleArn": "arn:aws:iam::[ACCOUNT]:role/service-role/Amazon_EventBridge_Scheduler_LAMBDA_70c67dd07f"
+    }
+}
