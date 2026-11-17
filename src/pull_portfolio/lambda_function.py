@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -31,6 +32,13 @@ snaptrade = SnapTrade(
     )
 )
 
+log = logging.getLogger()
+log.setLevel(logging.INFO)
+
+# Account kinds from list_all_user_accounts that can hold positions.
+# Accounts with no `kind` (older response shape) are kept.
+_POSITION_KINDS = {"investment", "brokerage"}
+
 
 def to_decimal(val):
     if val is None or val == "":
@@ -38,8 +46,42 @@ def to_decimal(val):
     return Decimal(str(val))
 
 
+def _as_dict(item):
+    """SDK responses may be plain dicts or schema objects; normalise to dict access."""
+    return item if isinstance(item, dict) else dict(item)
+
+
+def list_accounts():
+    """Return the user's position-holding accounts.
+
+    Uses list_all_user_accounts (replacement for the deprecated
+    list_user_accounts). It returns {"results": [...]} with a `kind` on each
+    account; the old call returned a bare list. If the new call fails or
+    returns nothing, fall back to the old one so snapshots keep working.
+    """
+    try:
+        body = snaptrade.account_information.list_all_user_accounts().body
+        results = body.get("results", []) if isinstance(body, dict) else list(body)
+        accounts = []
+        for raw in results:
+            acct = _as_dict(raw)
+            kind = str(acct.get("kind", "") or "").lower()
+            if kind and kind not in _POSITION_KINDS:
+                continue
+            accounts.append(acct)
+        if accounts:
+            log.info("list_all_user_accounts returned %d position accounts (%d total)",
+                     len(accounts), len(results))
+            return accounts
+        log.warning("list_all_user_accounts returned no position accounts; falling back")
+    except Exception as e:  # noqa: BLE001
+        log.warning("list_all_user_accounts failed (%s); falling back to list_user_accounts",
+                    type(e).__name__)
+    return [_as_dict(a) for a in snaptrade.account_information.list_user_accounts().body]
+
+
 def lambda_handler(event, context):
-    accounts = snaptrade.account_information.list_user_accounts().body
+    accounts = list_accounts()
     snapshot_time = datetime.now(timezone.utc).isoformat()
     saved_accounts = 0
 
