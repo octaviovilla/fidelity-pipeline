@@ -119,6 +119,22 @@ describe('FidelityDataStack', () => {
   test('no IAM roles are created by FidelityDataStack', () => {
     template.resourceCountIs('AWS::IAM::Role', 0);
   });
+
+  test('MarketTicksV2 keys on symbol + ts_id with TTL, PITR and deletion protection', () => {
+    template.hasResource('AWS::DynamoDB::Table', {
+      Properties: {
+        TableName: 'MarketTicksV2',
+        KeySchema: [
+          { AttributeName: 'symbol', KeyType: 'HASH' },
+          { AttributeName: 'ts_id',  KeyType: 'RANGE' },
+        ],
+        TimeToLiveSpecification: { AttributeName: 'ttl', Enabled: true },
+        PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
+        DeletionProtectionEnabled: true,
+      },
+      DeletionPolicy: 'Retain',
+    });
+  });
 });
 
 // ---------------------------------------------------------------------------

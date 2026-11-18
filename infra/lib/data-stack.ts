@@ -5,6 +5,7 @@ import { Construct } from 'constructs';
 export class FidelityDataStack extends cdk.Stack {
   public readonly holdingsTable: dynamodb.ITable;
   public readonly ticksTable: dynamodb.ITable;
+  public readonly ticksV2Table: dynamodb.ITable;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -46,5 +47,24 @@ export class FidelityDataStack extends cdk.Stack {
     });
 
     this.ticksTable = ticksTable;
+
+    // -----------------------------------------------------------------------
+    // MarketTicksV2 (§17.5): one item per trade.
+    // SK ts_id = "<ISO timestamp>#<trade id>" so trades in the same
+    // microsecond no longer overwrite each other. ttl = epoch seconds
+    // (now + 90 days) set by the writer.
+    // -----------------------------------------------------------------------
+    const ticksV2Table = new dynamodb.Table(this, 'MarketTicksV2', {
+      tableName: 'MarketTicksV2',
+      partitionKey: { name: 'symbol', type: dynamodb.AttributeType.STRING },
+      sortKey:      { name: 'ts_id',  type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      timeToLiveAttribute: 'ttl',
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+      deletionProtection: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    this.ticksV2Table = ticksV2Table;
   }
 }
