@@ -156,7 +156,7 @@ aws lambda update-function-configuration --function-name PullFidelityPortfolio \
 |---|---|---|
 | 1 | `list_user_accounts` is **deprecated** (a warning shows on every run) | Open. Switch to the SDK's replacement accounts method |
 | 2 | SnapTrade keys were plain Lambda environment variables | ✅ **Fixed 2026-11-15.** Moved to `fidelity-pipeline/snaptrade` and tested |
-| 3 | `TradingPipelineRole` has far more access than it needs (DynamoDB full, S3 full, Secrets Manager read/write, EC2 trust) | ⏸️ **On hold.** The running EC2 instance `i-01268aa996c1f8237` uses this role. Find out what it is, then stop it or give it its own role. After that, limit the role to `dynamodb:PutItem` on `FidelityHoldings`, `GetSecretValue` on the snaptrade secret and logs, and remove EC2 from the trust policy |
+| 3 | `TradingPipelineRole` had far more access than it needed (DynamoDB full, S3 full, Secrets Manager read/write, EC2 trust) | ✅ **Fixed 2026-11-17.** Replaced by `PullPortfolioRole` (Lambda), `HourlySnapshotSchedulerRole` (schedule) and `MarketStreamRole` (EC2 stream), all managed by CDK. `TradingPipelineRole` and its instance profile were deleted |
 | 4 | No retries, no dead-letter queue, no alerts, so failed snapshots disappear silently | Open. Add retries, an SQS dead-letter queue, and a CloudWatch alarm that notifies through SNS |
 | 5 | Alpaca keys were in a plain-text file on the Mac | ✅ **Fixed 2026-11-15.** Moved to `fidelity-pipeline/alpaca` and the file was deleted |
 | 6 | Keys were exposed in plain text before the fix | Open. Make new SnapTrade and Alpaca keys, turn off the old ones, and update both secrets |
