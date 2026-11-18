@@ -15,6 +15,7 @@ import os
 import signal
 import sys
 import threading
+import time
 from decimal import Decimal
 
 import boto3
@@ -28,7 +29,12 @@ logging.basicConfig(
 log = logging.getLogger("market_stream")
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
-TABLE_NAME = os.environ.get("TICKS_TABLE", "MarketTicks")
+# MarketTicksV2 (one item per trade, SK ts_id = "<ISO ts>#<trade id>", 90-day TTL).
+# During the switchover the legacy MarketTicks table is written too; set
+# LEGACY_TICKS_TABLE="" to stop writing it.
+TABLE_NAME = os.environ.get("TICKS_TABLE", "MarketTicksV2")
+LEGACY_TABLE_NAME = os.environ.get("LEGACY_TICKS_TABLE", "MarketTicks")
+TTL_DAYS = int(os.environ.get("TICKS_TTL_DAYS", "90"))
 SECRET_ID = os.environ.get("ALPACA_SECRET_ID", "fidelity-pipeline/alpaca")
 
 BUFFER_MAX_SIZE = 25          # flush early once this many ticks are waiting
@@ -42,7 +48,9 @@ SYMBOLS = [
     "SMCI", "IMO", "SM", "SPY", "OXY", "MPLX", "WES", "ATO", "NRG", "MU",
 ]
 
-table = boto3.resource("dynamodb", region_name=REGION).Table(TABLE_NAME)
+_ddb = boto3.resource("dynamodb", region_name=REGION)
+table = _ddb.Table(TABLE_NAME)
+legacy_table = _ddb.Table(LEGACY_TABLE_NAME) if LEGACY_TABLE_NAME else None
 
 
 def load_credentials():
@@ -73,9 +81,13 @@ def flush_buffer():
         _buffer.clear()
 
     try:
-        with table.batch_writer(overwrite_by_pkeys=["symbol", "timestamp"]) as batch:
+        with table.batch_writer(overwrite_by_pkeys=["symbol", "ts_id"]) as batch:
             for item in items:
                 batch.put_item(Item=item)
+        if legacy_table is not None:
+            with legacy_table.batch_writer(overwrite_by_pkeys=["symbol", "timestamp"]) as batch:
+                for item in items:
+                    batch.put_item(Item={k: item[k] for k in ("symbol", "timestamp", "price", "size")})
         log.info("Flushed %d ticks to DynamoDB", len(items))
     except Exception as e:  # noqa: BLE001
         with _lock:
@@ -96,12 +108,24 @@ def flusher_thread():
 
 
 async def handle_trade(data):
+    ts = data.timestamp.isoformat()
+    trade_id = getattr(data, "id", None)
+    # Fall back to price/size if a trade has no id, so the key stays unique enough.
+    suffix = str(trade_id) if trade_id is not None else f"{data.price}-{data.size}"
     tick = {
         "symbol": data.symbol,
-        "timestamp": data.timestamp.isoformat(),
+        "ts_id": f"{ts}#{suffix}",
+        "timestamp": ts,
         "price": Decimal(str(data.price)),
         "size": Decimal(str(data.size)),
+        "ttl": int(time.time()) + TTL_DAYS * 86400,
     }
+    exchange = getattr(data, "exchange", None)
+    if exchange:
+        tick["exchange"] = str(exchange)
+    conditions = getattr(data, "conditions", None)
+    if conditions:
+        tick["conditions"] = [str(c) for c in conditions]
     with _lock:
         _buffer.append(tick)
         full = len(_buffer) >= BUFFER_MAX_SIZE
