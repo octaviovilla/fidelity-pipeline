@@ -15,8 +15,10 @@ export class FidelityStreamStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    const ticksTableArn =
-      `arn:aws:dynamodb:${this.region}:${this.account}:table/MarketTicks`;
+    // Both tables during the move to MarketTicksV2; drop MarketTicks after cutover.
+    const ticksTableArns = ['MarketTicks', 'MarketTicksV2'].map(
+      (t) => `arn:aws:dynamodb:${this.region}:${this.account}:table/${t}`,
+    );
 
     this.role = new iam.Role(this, 'MarketStreamRole', {
       roleName: 'MarketStreamRole',
@@ -30,7 +32,7 @@ export class FidelityStreamStack extends cdk.Stack {
     this.role.addToPolicy(new iam.PolicyStatement({
       sid: 'WriteTicks',
       actions: ['dynamodb:PutItem', 'dynamodb:BatchWriteItem'],
-      resources: [ticksTableArn],
+      resources: ticksTableArns,
     }));
 
     secretsmanager.Secret
