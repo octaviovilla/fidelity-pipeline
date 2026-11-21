@@ -172,5 +172,97 @@ export class FidelityIngestStack extends cdk.Stack {
       alarm.addAlarmAction(notify);
       alarm.addOkAction(notify);
     }
+
+    // ================================================================
+    // §17.6 ValuePortfolio: value holdings with live Alpaca prices every
+    // 15 min during market hours; save to PortfolioValuations.
+    // ================================================================
+    const tableArn = (name: string) =>
+      `arn:aws:dynamodb:${this.region}:${this.account}:table/${name}`;
+
+    const valueLogGroup = new logs.LogGroup(this, 'ValuePortfolioLogGroup', {
+      logGroupName: '/aws/lambda/ValuePortfolio',
+      retention: logs.RetentionDays.THREE_MONTHS,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    const valueRole = new iam.Role(this, 'ValuePortfolioRole', {
+      roleName: 'ValuePortfolioRole',
+      description: 'Least-privilege execution role for ValuePortfolio',
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+    });
+    valueRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'ReadHoldings',
+      actions: ['dynamodb:Scan', 'dynamodb:Query'],
+      resources: [tableArn('FidelityHoldings')],
+    }));
+    valueRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'ReadTicks',
+      actions: ['dynamodb:Query'],
+      resources: [tableArn('MarketTicksV2')],
+    }));
+    valueRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'WriteValuations',
+      actions: ['dynamodb:PutItem'],
+      resources: [tableArn('PortfolioValuations')],
+    }));
+    valueRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'WriteOwnLogs',
+      actions: ['logs:CreateLogStream', 'logs:PutLogEvents'],
+      resources: [valueLogGroup.logGroupArn, `${valueLogGroup.logGroupArn}:*`],
+    }));
+
+    // boto3 is in the Lambda runtime, so no bundling/Docker is needed.
+    const valueFn = new lambda.Function(this, 'ValuePortfolio', {
+      functionName: 'ValuePortfolio',
+      runtime: lambda.Runtime.PYTHON_3_15,
+      architecture: lambda.Architecture.ARM_64,
+      handler: 'lambda_function.lambda_handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../../src/value_portfolio')),
+      memorySize: 256,
+      timeout: cdk.Duration.seconds(60),
+      environment: {
+        HOLDINGS_TABLE: 'FidelityHoldings',
+        TICKS_TABLE: 'MarketTicksV2',
+        VALUATIONS_TABLE: 'PortfolioValuations',
+        STALE_MINUTES: '15',
+      },
+      role: valueRole,
+      logGroup: valueLogGroup,
+    });
+
+    const valueSchedulerRole = new iam.Role(this, 'ValuePortfolioSchedulerRole', {
+      roleName: 'ValuePortfolioSchedulerRole',
+      assumedBy: new iam.ServicePrincipal('scheduler.amazonaws.com', {
+        conditions: { StringEquals: { 'aws:SourceAccount': this.account } },
+      }),
+    });
+    valueFn.grantInvoke(valueSchedulerRole);
+
+    // Every 15 min, 6:00–13:45 PT on weekdays (market 6:30–1:00 + one run after close).
+    new scheduler.CfnSchedule(this, 'ValuePortfolioMarketHours', {
+      name: 'ValuePortfolioMarketHours',
+      scheduleExpression: 'cron(0/15 6-13 ? * MON-FRI *)',
+      scheduleExpressionTimezone: 'America/Los_Angeles',
+      flexibleTimeWindow: { mode: 'OFF' },
+      state: 'ENABLED',
+      target: {
+        arn: valueFn.functionArn,
+        roleArn: valueSchedulerRole.roleArn,
+        retryPolicy: { maximumRetryAttempts: 1, maximumEventAgeInSeconds: 600 },
+      },
+    });
+
+    const valueErrors = new cloudwatch.Alarm(this, 'ValuePortfolioErrors', {
+      alarmName: 'ValuePortfolio-errors',
+      alarmDescription: 'ValuePortfolio returned an error in the last hour.',
+      metric: valueFn.metricErrors({ period: cdk.Duration.hours(1), statistic: 'Sum' }),
+      threshold: 1,
+      evaluationPeriods: 1,
+      comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    });
+    valueErrors.addAlarmAction(notify);
+    valueErrors.addOkAction(notify);
   }
 }
