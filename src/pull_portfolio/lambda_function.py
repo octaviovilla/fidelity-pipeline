@@ -87,8 +87,11 @@ def lambda_handler(event, context):
 
     for acct in accounts:
         account_id = acct["id"]
-        account_name = acct.get("name", "Unknown")
-        account_number = acct.get("number", "")
+        # list_all_user_accounts uses display_name / masked_account_number
+        # (last 4 only); the old list_user_accounts used name / number (full).
+        account_name = acct.get("display_name") or acct.get("name") or "Unknown"
+        account_number = (acct.get("number")
+                          or acct.get("masked_account_number") or "")
 
         data = snaptrade.account_information.get_all_account_positions(
             account_id=account_id
