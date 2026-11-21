@@ -13,6 +13,8 @@ Only rows that are missing labels are touched. Safe to re-run.
 Usage (inside the repo .venv, with your own AWS login):
     python scripts/repair_account_labels.py           # dry run: shows what would change
     python scripts/repair_account_labels.py --write   # apply
+    python scripts/repair_account_labels.py --mask-all          # dry run: also mask full
+    python scripts/repair_account_labels.py --mask-all --write  #   numbers in older snapshots
 """
 import argparse
 
@@ -61,9 +63,11 @@ def account_ids():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--mask-all", action="store_true",
+                    help="also replace full account numbers in any snapshot with ****1234")
     args = ap.parse_args()
 
-    fixed_h = fixed_v = 0
+    fixed_h = fixed_v = masked = 0
     for acct in account_ids():
         rows = list(all_items(holdings, acct,
                               "account_id, snapshot_time, account_name, account_number"))
@@ -78,7 +82,12 @@ def main():
         bad_v = [r for r in all_items(valuations, acct,
                                       "account_id, valued_at, account_name, account_number_masked")
                  if is_missing(r) or r.get("account_number_masked") in (None, "", "****")]
-        print(f"{name} {number}: {len(bad_h)} snapshots, {len(bad_v)} valuations to fix")
+        bad_ids = {r["snapshot_time"] for r in bad_h}
+        full = [r for r in rows
+                if args.mask_all and r["snapshot_time"] not in bad_ids
+                and r.get("account_number") and not str(r["account_number"]).startswith("*")]
+        print(f"{name} {number}: {len(bad_h)} snapshots, {len(bad_v)} valuations to fix"
+              + (f", {len(full)} full numbers to mask" if args.mask_all else ""))
 
         if args.write:
             for r in bad_h:
@@ -93,11 +102,21 @@ def main():
                     UpdateExpression="SET account_name = :n, account_number_masked = :m",
                     ExpressionAttributeValues={":n": name, ":m": number},
                 )
+            for r in full:
+                holdings.update_item(
+                    Key={"account_id": acct, "snapshot_time": r["snapshot_time"]},
+                    UpdateExpression="SET account_number = :m",
+                    ConditionExpression="account_number = :old",
+                    ExpressionAttributeValues={":m": mask(r["account_number"]),
+                                               ":old": r["account_number"]},
+                )
         fixed_h += len(bad_h)
         fixed_v += len(bad_v)
+        masked += len(full)
 
     verb = "Fixed" if args.write else "Would fix (dry run)"
-    print(f"\n{verb}: {fixed_h} snapshots, {fixed_v} valuations")
+    print(f"\n{verb}: {fixed_h} snapshots, {fixed_v} valuations"
+          + (f", {masked} full numbers masked" if args.mask_all else ""))
 
 
 if __name__ == "__main__":
