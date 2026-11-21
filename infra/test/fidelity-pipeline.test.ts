@@ -259,12 +259,26 @@ describe('FidelityIngestStack', () => {
     template.hasResourceProperties('AWS::IAM::Role', {
       RoleName: 'HourlySnapshotSchedulerRole',
     });
-    template.resourceCountIs('AWS::IAM::Role', 2);
+    // PullPortfolioRole, HourlySnapshotSchedulerRole, ValuePortfolioRole, ValuePortfolioSchedulerRole
+    template.resourceCountIs('AWS::IAM::Role', 4);
   });
 
-  test('three alarms notify the fidelity-app-alerts topic', () => {
-    template.resourceCountIs('AWS::CloudWatch::Alarm', 3);
+  test('four alarms notify the fidelity-app-alerts topic', () => {
+    template.resourceCountIs('AWS::CloudWatch::Alarm', 4);
     template.hasResourceProperties('AWS::SNS::Topic', { TopicName: 'fidelity-app-alerts' });
+  });
+
+  test('ValuePortfolio runs every 15 min on weekday market hours, PT', () => {
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      FunctionName: 'ValuePortfolio',
+      Runtime: 'python3.15',
+      Environment: { Variables: Match.objectLike({ TICKS_TABLE: 'MarketTicksV2' }) },
+    });
+    template.hasResourceProperties('AWS::Scheduler::Schedule', {
+      Name: 'ValuePortfolioMarketHours',
+      ScheduleExpression: 'cron(0/15 6-13 ? * MON-FRI *)',
+      ScheduleExpressionTimezone: 'America/Los_Angeles',
+    });
   });
 
   test('no Secrets Manager secrets are created by FidelityIngestStack', () => {

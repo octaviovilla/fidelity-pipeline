@@ -6,6 +6,7 @@ export class FidelityDataStack extends cdk.Stack {
   public readonly holdingsTable: dynamodb.ITable;
   public readonly ticksTable: dynamodb.ITable;
   public readonly ticksV2Table: dynamodb.ITable;
+  public readonly valuationsTable: dynamodb.ITable;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -66,5 +67,19 @@ export class FidelityDataStack extends cdk.Stack {
     });
 
     this.ticksV2Table = ticksV2Table;
+
+    // PortfolioValuations (§17.6): written by the ValuePortfolio Lambda.
+    // One item per account per run; PK account_id, SK valued_at (ISO UTC).
+    const valuationsTable = new dynamodb.Table(this, 'PortfolioValuations', {
+      tableName: 'PortfolioValuations',
+      partitionKey: { name: 'account_id', type: dynamodb.AttributeType.STRING },
+      sortKey:      { name: 'valued_at',  type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+      deletionProtection: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    this.valuationsTable = valuationsTable;
   }
 }
