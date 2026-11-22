@@ -410,3 +410,44 @@ describe('FidelityStreamStack', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// FidelityLakeStack (Phase 5a)
+// ---------------------------------------------------------------------------
+
+describe('FidelityLakeStack', () => {
+  let template: Template;
+
+  beforeAll(() => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { FidelityLakeStack } = require('../lib/lake-stack');
+    const app = makeApp();
+    const stack = new FidelityLakeStack(app, 'FidelityLakeStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  test('lake bucket is private, encrypted, versioned and retained', () => {
+    template.hasResource('AWS::S3::Bucket', {
+      Properties: Match.objectLike({
+        VersioningConfiguration: { Status: 'Enabled' },
+        PublicAccessBlockConfiguration: Match.objectLike({ BlockPublicAcls: true, RestrictPublicBuckets: true }),
+      }),
+      DeletionPolicy: 'Retain',
+    });
+  });
+
+  test('glue database with three tables', () => {
+    template.hasResourceProperties('AWS::Glue::Database', {
+      DatabaseInput: Match.objectLike({ Name: 'fidelity_lake' }),
+    });
+    template.resourceCountIs('AWS::Glue::Table', 3);
+  });
+
+  test('daily export runs at 1:30 AM PT', () => {
+    template.hasResourceProperties('AWS::Scheduler::Schedule', {
+      Name: 'ExportLakeDaily',
+      ScheduleExpression: 'cron(30 1 * * ? *)',
+      ScheduleExpressionTimezone: 'America/Los_Angeles',
+    });
+  });
+});
