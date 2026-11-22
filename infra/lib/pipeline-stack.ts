@@ -56,6 +56,12 @@ export class FidelityPipelineStack extends cdk.Stack {
       pipelineType: codepipeline.PipelineType.V2,
       crossAccountKeys: false,
       dockerEnabledForSynth: true,
+      // Asset publishing builds the arm64 market-stream image, so it needs an
+      // ARM build host with Docker (privileged) to avoid slow/broken emulation.
+      assetPublishingCodeBuildDefaults: {
+        buildEnvironment: armBuild,
+      },
+      publishAssetsInParallel: false,
       synth: new ShellStep('Synth', {
         input: source,
         commands: [

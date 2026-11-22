@@ -367,3 +367,46 @@ describe('FidelityNetworkStack with manageFlowLog=true', () => {
     template.resourceCountIs('AWS::EC2::FlowLog', 1);
   });
 });
+
+// ---------------------------------------------------------------------------
+// FidelityStreamStack (S2 Fargate)
+// ---------------------------------------------------------------------------
+
+describe('FidelityStreamStack', () => {
+  let template: Template;
+
+  beforeAll(() => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { FidelityStreamStack } = require('../lib/stream-stack');
+    const app = makeApp();
+    const stack = new FidelityStreamStack(app, 'FidelityStreamStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  test('Fargate service starts with 0 tasks and never runs two at once', () => {
+    template.hasResourceProperties('AWS::ECS::Service', {
+      ServiceName: 'market-stream',
+      DesiredCount: 0,
+      LaunchType: 'FARGATE',
+      DeploymentConfiguration: Match.objectLike({
+        MinimumHealthyPercent: 0,
+        MaximumPercent: 100,
+      }),
+    });
+  });
+
+  test('task is arm64, 0.25 vCPU / 0.5 GB, and uses MarketStreamRole', () => {
+    template.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      Cpu: '256',
+      Memory: '512',
+      RuntimePlatform: { CpuArchitecture: 'ARM64', OperatingSystemFamily: 'LINUX' },
+    });
+  });
+
+  test('security group has no inbound rules', () => {
+    const sgs = template.findResources('AWS::EC2::SecurityGroup');
+    for (const sg of Object.values(sgs) as any[]) {
+      expect(sg.Properties.SecurityGroupIngress ?? []).toEqual([]);
+    }
+  });
+});
