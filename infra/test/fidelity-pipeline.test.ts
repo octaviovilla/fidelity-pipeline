@@ -450,4 +450,27 @@ describe('FidelityLakeStack', () => {
       ScheduleExpressionTimezone: 'America/Los_Angeles',
     });
   });
+
+  test('Lake Formation admins are exerciseuser and the CDK deploy role', () => {
+    const s = Object.values(template.findResources('AWS::LakeFormation::DataLakeSettings'))[0] as any;
+    const admins = JSON.stringify(s.Properties.Admins);
+    expect(admins).toContain('user/exerciseuser');
+    expect(admins).toContain('cdk-hnb659fds-cfn-exec-role');
+  });
+
+  test('FidelityLakeReader cannot see account_number', () => {
+    const grants = Object.values(template.findResources('AWS::LakeFormation::PrincipalPermissions')) as any[];
+    const readerTableGrants = grants.filter((g) => g.Properties.Resource.TableWithColumns);
+    expect(readerTableGrants.length).toBe(2);
+    for (const g of readerTableGrants) {
+      expect(g.Properties.Resource.TableWithColumns.ColumnWildcard.ExcludedColumnNames)
+        .toEqual(['account_number']);
+      expect(g.Properties.Permissions).toEqual(['SELECT']);
+    }
+  });
+
+  test('IAM_ALLOWED_PRINCIPALS stays the default (step 1 removes nobody)', () => {
+    const s = Object.values(template.findResources('AWS::LakeFormation::DataLakeSettings'))[0] as any;
+    expect(JSON.stringify(s.Properties.CreateTableDefaultPermissions)).toContain('IAM_ALLOWED_PRINCIPALS');
+  });
 });

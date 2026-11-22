@@ -5,6 +5,7 @@ import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import * as glue from 'aws-cdk-lib/aws-glue';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as lakeformation from 'aws-cdk-lib/aws-lakeformation';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as scheduler from 'aws-cdk-lib/aws-scheduler';
@@ -133,6 +134,7 @@ export class FidelityLakeStack extends cdk.Stack {
       },
     });
 
+    const tables: Record<string, glue.CfnTable> = {};
     const addTable = (name: string, columns: Col[]) => {
       const location = `s3://${bucketName}/curated/${name}/`;
       const t = new glue.CfnTable(this, `Table_${name}`, {
@@ -166,6 +168,7 @@ export class FidelityLakeStack extends cdk.Stack {
         },
       });
       t.addDependency(db);
+      tables[name] = t;
     };
 
     addTable('holdings', [
@@ -221,5 +224,120 @@ export class FidelityLakeStack extends cdk.Stack {
         },
       },
     });
+
+    // ================================================================
+    // Phase 5b: Lake Formation.
+    //
+    // Step 1 (LF_ENFORCED = false): admins, registered location, explicit
+    // grants and a FidelityLakeReader role. The IAM_ALLOWED_PRINCIPALS grant
+    // is left in place, so IAM access keeps working and nobody loses access.
+    // Step 2 (LF_ENFORCED = true): remove IAM_ALLOWED_PRINCIPALS from the
+    // tables (a manual command in docs/phase5b-runbook.md), then Lake
+    // Formation alone decides who can read what.
+    // ================================================================
+    const adminArns = [
+      `arn:aws:iam::${this.account}:user/exerciseuser`,
+      `arn:aws:iam::${this.account}:role/cdk-hnb659fds-cfn-exec-role-${this.account}-${this.region}`,
+    ];
+
+    const lfSettings = new lakeformation.CfnDataLakeSettings(this, 'LakeFormationSettings', {
+      admins: adminArns.map((a) => ({ dataLakePrincipalIdentifier: a })),
+      // Keep today's behaviour for anything created later outside this stack.
+      createDatabaseDefaultPermissions: [
+        { principal: { dataLakePrincipalIdentifier: 'IAM_ALLOWED_PRINCIPALS' }, permissions: ['ALL'] },
+      ],
+      createTableDefaultPermissions: [
+        { principal: { dataLakePrincipalIdentifier: 'IAM_ALLOWED_PRINCIPALS' }, permissions: ['ALL'] },
+      ],
+    });
+
+    // Lake Formation reads S3 through this role, not the caller's IAM permissions.
+    const lfDataAccessRole = new iam.Role(this, 'LakeFormationDataAccessRole', {
+      roleName: 'FidelityLakeFormationDataAccess',
+      description: 'Lake Formation access to the fidelity lake bucket only',
+      assumedBy: new iam.ServicePrincipal('lakeformation.amazonaws.com', {
+        conditions: { StringEquals: { 'aws:SourceAccount': this.account } },
+      }),
+    });
+    this.bucket.grantRead(lfDataAccessRole, 'curated/*');
+
+    const lfLocation = new lakeformation.CfnResource(this, 'LakeLocation', {
+      resourceArn: this.bucket.arnForObjects('curated'),
+      roleArn: lfDataAccessRole.roleArn,
+      useServiceLinkedRole: false,
+      hybridAccessEnabled: false,
+    });
+    lfLocation.node.addDependency(lfSettings);
+
+    // Read-only analyst role: every column except account_number.
+    const reader = new iam.Role(this, 'FidelityLakeReader', {
+      roleName: 'FidelityLakeReader',
+      description: 'Read-only access to fidelity_lake (account_number hidden)',
+      assumedBy: new iam.AccountRootPrincipal(),
+    });
+    reader.addToPolicy(new iam.PolicyStatement({
+      sid: 'AthenaAndCatalog',
+      actions: [
+        'athena:StartQueryExecution', 'athena:GetQueryExecution', 'athena:GetQueryResults',
+        'athena:StopQueryExecution', 'athena:GetWorkGroup',
+        'glue:GetDatabase', 'glue:GetDatabases', 'glue:GetTable', 'glue:GetTables',
+        'glue:GetPartition', 'glue:GetPartitions',
+        'lakeformation:GetDataAccess',
+      ],
+      resources: ['*'],
+    }));
+    reader.addToPolicy(new iam.PolicyStatement({
+      sid: 'AthenaResults',
+      actions: ['s3:GetObject', 's3:PutObject', 's3:ListBucket', 's3:GetBucketLocation'],
+      resources: [this.bucket.bucketArn, this.bucket.arnForObjects('athena-results/*')],
+    }));
+
+    const grant = (
+      id: string,
+      principalArn: string,
+      resource: lakeformation.CfnPrincipalPermissions.ResourceProperty,
+      permissions: string[],
+      grantable: string[] = [],
+    ) => {
+      const g = new lakeformation.CfnPrincipalPermissions(this, id, {
+        principal: { dataLakePrincipalIdentifier: principalArn },
+        resource,
+        permissions,
+        permissionsWithGrantOption: grantable,
+      });
+      g.node.addDependency(lfSettings);
+      g.node.addDependency(db);
+      Object.values(tables).forEach((t) => g.node.addDependency(t));
+      return g;
+    };
+
+    const owner = adminArns[0];
+    grant('OwnerDatabase', owner,
+      { database: { catalogId: this.account, name: 'fidelity_lake' } },
+      ['ALL'], ['ALL']);
+    grant('OwnerTables', owner,
+      { table: { catalogId: this.account, databaseName: 'fidelity_lake', tableWildcard: {} } },
+      ['ALL'], ['ALL']);
+
+    grant('ReaderDatabase', reader.roleArn,
+      { database: { catalogId: this.account, name: 'fidelity_lake' } },
+      ['DESCRIBE']);
+    for (const name of ['holdings', 'portfolio_valuations']) {
+      grant(`Reader_${name}`, reader.roleArn,
+        { tableWithColumns: {
+          catalogId: this.account, databaseName: 'fidelity_lake', name,
+          columnWildcard: { excludedColumnNames: ['account_number'] },
+        } },
+        ['SELECT']);
+    }
+    grant('Reader_market_ticks', reader.roleArn,
+      { table: { catalogId: this.account, databaseName: 'fidelity_lake', name: 'market_ticks' } },
+      ['SELECT', 'DESCRIBE']);
+
+    grant('LocationOwner', owner,
+      { dataLocation: { catalogId: this.account, resourceArn: this.bucket.arnForObjects('curated') } },
+      ['DATA_LOCATION_ACCESS']).node.addDependency(lfLocation);
+
+    new cdk.CfnOutput(this, 'ReaderRoleArn', { value: reader.roleArn });
   }
 }
