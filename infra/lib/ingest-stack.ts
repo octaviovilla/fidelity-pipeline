@@ -86,7 +86,9 @@ export class FidelityIngestStack extends cdk.Stack {
       // cryptography/cffi, which ship aarch64 wheels.
       bundling: {
         platform: 'linux/arm64',
-        image: cdk.DockerImage.fromRegistry('python:3.13-slim'),
+        // ECR Public mirror of the Docker Official Image: no Docker Hub
+        // anonymous pull limit in CodeBuild.
+        image: cdk.DockerImage.fromRegistry('public.ecr.aws/docker/library/python:3.13-slim'),
         command: [
           'bash', '-c',
           'pip install -r requirements.txt -t /asset-output && cp -au . /asset-output',
