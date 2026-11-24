@@ -383,10 +383,10 @@ describe('FidelityStreamStack', () => {
     template = Template.fromStack(stack);
   });
 
-  test('Fargate service starts with 0 tasks and never runs two at once', () => {
+  test('Fargate service runs 1 task and never runs two at once', () => {
     template.hasResourceProperties('AWS::ECS::Service', {
       ServiceName: 'market-stream',
-      DesiredCount: 0,
+      DesiredCount: 1,
       LaunchType: 'FARGATE',
       DeploymentConfiguration: Match.objectLike({
         MinimumHealthyPercent: 0,

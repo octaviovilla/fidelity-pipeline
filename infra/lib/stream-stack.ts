@@ -14,7 +14,7 @@ import { Construct } from 'constructs';
  * Step S2d: keep 1 and stop the EC2 service.
  * Never set above 1: two streams would double-write every trade.
  */
-export const STREAM_DESIRED_COUNT = 0;
+export const STREAM_DESIRED_COUNT = 1;
 
 /**
  * Market stream: MarketStreamRole (S1) plus the Fargate service (S2).
