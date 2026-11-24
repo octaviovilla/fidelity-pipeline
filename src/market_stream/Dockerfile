@@ -1,4 +1,5 @@
-FROM --platform=linux/arm64 python:3.11-slim
+# ECR Public mirror of the Docker Official Image (avoids Docker Hub pull limits in CodeBuild)
+FROM --platform=linux/arm64 public.ecr.aws/docker/library/python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
