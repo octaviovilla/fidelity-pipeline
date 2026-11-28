@@ -16,8 +16,8 @@ import { Construct } from 'constructs';
 
 /**
  * Number of Fargate stream tasks. 0 = built but not running (EC2 still streams).
- * Step S2c: set to 1 to run alongside EC2 for a trading day.
- * Step S2d: keep 1 and stop the EC2 service.
+ * Set to 1 since the 2026-11-24 direct handoff from EC2 (side-by-side run was
+ * impossible: Alpaca's free data plan allows only one live connection per account).
  * Never set above 1: two streams would double-write every trade.
  */
 export const STREAM_DESIRED_COUNT = 1;
@@ -29,8 +29,9 @@ export interface FidelityStreamStackProps extends cdk.StackProps {
 
 /**
  * Market stream: MarketStreamRole (S1) plus the Fargate service (S2).
- * The EC2 instance AlpacaMarketStream isn't managed here; it keeps using
- * MarketStreamInstanceProfile until it is retired.
+ * The EC2 instance AlpacaMarketStream has been retired from this role: it no
+ * longer trusts ec2.amazonaws.com and has no instance profile. Fargate (ECS) is
+ * the sole writer.
  */
 export class FidelityStreamStack extends cdk.Stack {
   public readonly role: iam.Role;
@@ -39,18 +40,16 @@ export class FidelityStreamStack extends cdk.Stack {
     super(scope, id, props);
 
     const alertEmail = props?.alertEmail ?? 'vi.octavio11@gmail.com';
-    // Both tables during the move to MarketTicksV2; drop MarketTicks after cutover.
-    const ticksTableArns = ['MarketTicks', 'MarketTicksV2'].map(
+    // MarketTicks dropped 2026-11-28 after backup (MarketTicks-pre-retirement-20261128)
+    // and the EC2 trust/instance-profile removal below; Fargate only writes V2.
+    const ticksTableArns = ['MarketTicksV2'].map(
       (t) => `arn:aws:dynamodb:${this.region}:${this.account}:table/${t}`,
     );
 
     this.role = new iam.Role(this, 'MarketStreamRole', {
       roleName: 'MarketStreamRole',
       description: 'Least-privilege role for the Alpaca market stream',
-      assumedBy: new iam.CompositePrincipal(
-        new iam.ServicePrincipal('ec2.amazonaws.com'),
-        new iam.ServicePrincipal('ecs-tasks.amazonaws.com'),
-      ),
+      assumedBy: new iam.ServicePrincipal('ecs-tasks.amazonaws.com'),
     });
 
     this.role.addToPolicy(new iam.PolicyStatement({
@@ -62,11 +61,6 @@ export class FidelityStreamStack extends cdk.Stack {
     secretsmanager.Secret
       .fromSecretNameV2(this, 'AlpacaSecret', 'fidelity-pipeline/alpaca')
       .grantRead(this.role);
-
-    new iam.CfnInstanceProfile(this, 'MarketStreamInstanceProfile', {
-      instanceProfileName: 'MarketStreamInstanceProfile',
-      roles: [this.role.roleName],
-    });
 
     // ================================================================
     // S2: Fargate service (default VPC, public subnet, no inbound).
