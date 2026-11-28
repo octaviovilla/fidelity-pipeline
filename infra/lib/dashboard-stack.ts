@@ -131,12 +131,23 @@ export class FidelityDashboardStack extends cdk.Stack {
       lid: string,
       resource: lakeformation.CfnPrincipalPermissions.ResourceProperty,
       permissions: string[],
-    ) => new lakeformation.CfnPrincipalPermissions(this, lid, {
-      principal: { dataLakePrincipalIdentifier: qsUserArn },
-      resource,
-      permissions,
-      permissionsWithGrantOption: [],
-    });
+    ) => {
+      const g = new lakeformation.CfnPrincipalPermissions(this, lid, {
+        principal: { dataLakePrincipalIdentifier: qsUserArn },
+        resource,
+        permissions,
+        permissionsWithGrantOption: [],
+      });
+      // Same lesson as the 4 datasets above: `cdk import` sets
+      // DeletionPolicy: Retain automatically on every imported grant, but
+      // without declaring it explicitly in code too, the next `cdk diff`
+      // shows it as a removal. Both policies are needed (CloudFormation
+      // Validate W3011) or an update-triggered replacement could still
+      // delete the grant.
+      g.cfnOptions.deletionPolicy = cdk.CfnDeletionPolicy.RETAIN;
+      g.cfnOptions.updateReplacePolicy = cdk.CfnDeletionPolicy.RETAIN;
+      return g;
+    };
 
     // NOT managed here: a catalog-level DESCRIBE grant for the QuickSight
     // user ARN. This session tried `catalog: {}`, `catalog: null`,

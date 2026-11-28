@@ -1,0 +1,38 @@
+{
+  "QsLakeDbDescribe": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Database\":{\"CatalogId\":\"378269357301\",\"Name\":\"fidelity_lake\"}}"
+  },
+  "QsDefaultDbDescribe": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Database\":{\"CatalogId\":\"378269357301\",\"Name\":\"default\"}}"
+  },
+  "QsBaseTableholdings": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Table\":{\"CatalogId\":\"378269357301\",\"DatabaseName\":\"fidelity_lake\",\"Name\":\"holdings\"}}"
+  },
+  "QsBaseTablemarketticks": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Table\":{\"CatalogId\":\"378269357301\",\"DatabaseName\":\"fidelity_lake\",\"Name\":\"market_ticks\"}}"
+  },
+  "QsBaseTableportfoliovaluations": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Table\":{\"CatalogId\":\"378269357301\",\"DatabaseName\":\"fidelity_lake\",\"Name\":\"portfolio_valuations\"}}"
+  },
+  "QsViewDailyAccountValue": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Table\":{\"CatalogId\":\"378269357301\",\"DatabaseName\":\"fidelity_lake\",\"Name\":\"v_daily_account_value\"}}"
+  },
+  "QsViewPositionPnl": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Table\":{\"CatalogId\":\"378269357301\",\"DatabaseName\":\"fidelity_lake\",\"Name\":\"v_position_pnl\"}}"
+  },
+  "QsViewDailyTicks": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Table\":{\"CatalogId\":\"378269357301\",\"DatabaseName\":\"fidelity_lake\",\"Name\":\"v_daily_ticks\"}}"
+  },
+  "QsViewPortfolioValueIntraday": {
+    "PrincipalIdentifier": "{\"DataLakePrincipalIdentifier\":\"arn:aws:quicksight:us-east-1:378269357301:user/default/exerciseuser\"}",
+    "ResourceIdentifier": "{\"Table\":{\"CatalogId\":\"378269357301\",\"DatabaseName\":\"fidelity_lake\",\"Name\":\"v_portfolio_value_intraday\"}}"
+  }
+}
