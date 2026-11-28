@@ -138,12 +138,24 @@ export class FidelityDashboardStack extends cdk.Stack {
       permissionsWithGrantOption: [],
     });
 
-    // CfnPrincipalPermissions.ResourceProperty.catalog maps to CloudFormation's
-    // CatalogResource, an "object with no properties" (AWS docs: valid input is
-    // null or {} in JSON/YAML). Passing a bare {} through this any-typed L1
-    // property got mis-mapped by CDK's token resolver; `catalog: null` matches
-    // the documented alternative and resolves to the same CatalogResource.
-    grant('QsCatalogDescribe', { catalog: null }, ['DESCRIBE']);
+    // NOT managed here: a catalog-level DESCRIBE grant for the QuickSight
+    // user ARN. This session tried `catalog: {}`, `catalog: null`,
+    // `cdk.Lazy.any(() => ({}))`, and a raw `addPropertyOverride` with
+    // `{ Id: this.account }` — every object-shaped value fails CDK's local
+    // "CloudFormation Validate" check (F3012: "not of type 'string'",
+    // seemingly a bug in that new, untyped-`any` check for this property),
+    // and `null` passed synth but was rejected at live deploy ("'null'
+    // values are not allowed in templates"). FidelityLakeStack's own
+    // grant() helper never grants at the catalog level either — only
+    // database/table/tableWildcard/dataLocation, all of which worked here
+    // too (see QsLakeDbDescribe, QsDefaultDbDescribe, QsBaseTable_*,
+    // QsView_* below). The catalog-level grant made by hand on 2026-11-28
+    // (`arn:aws:quicksight:...:user/default/exerciseuser` → DESCRIBE on
+    // the Data Catalog) is left in place in AWS, outside CDK, rather than
+    // risk a deploy that revokes it while this CDK-expression bug is
+    // unresolved. Revisit once a newer aws-cdk-lib fixes the validator,
+    // or once it's confirmed (by temporarily revoking it live) whether
+    // this grant is actually load-bearing for the 4 datasets at all.
     grant('QsLakeDbDescribe', { database: { catalogId: this.account, name: 'fidelity_lake' } }, ['DESCRIBE']);
     grant('QsDefaultDbDescribe', { database: { catalogId: this.account, name: 'default' } }, ['DESCRIBE']);
 
