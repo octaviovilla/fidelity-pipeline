@@ -172,6 +172,11 @@ export class FidelityStreamStack extends cdk.Stack {
       evaluationPeriods: 1,
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       treatMissingData: cloudwatch.TreatMissingData.BREACHING,
+      // Deployed "off" by default so a fresh deploy or a replacement of this
+      // resource doesn't alarm immediately and sit that way until the next
+      // weekday 6:25 AM AlarmGateEnable run. AlarmGate still owns the
+      // steady-state on/off toggling after this initial deploy.
+      actionsEnabled: false,
     });
     noTrades.addAlarmAction(new cwActions.SnsAction(alerts));
 
