@@ -4,7 +4,6 @@ import { Construct } from 'constructs';
 
 export class FidelityDataStack extends cdk.Stack {
   public readonly holdingsTable: dynamodb.ITable;
-  public readonly ticksTable: dynamodb.ITable;
   public readonly ticksV2Table: dynamodb.ITable;
   public readonly valuationsTable: dynamodb.ITable;
 
@@ -31,23 +30,6 @@ export class FidelityDataStack extends cdk.Stack {
     });
 
     this.holdingsTable = holdingsTable;
-
-    // -----------------------------------------------------------------------
-    // MarketTicks
-    // Live: PAY_PER_REQUEST, PK symbol (S), SK timestamp (S)
-    //       PITR DISABLED, TTL DISABLED, DeletionProtection DISABLED
-    // -----------------------------------------------------------------------
-    const ticksTable = new dynamodb.Table(this, 'MarketTicks', {
-      tableName: 'MarketTicks',
-      partitionKey: { name: 'symbol',    type: dynamodb.AttributeType.STRING },
-      sortKey:      { name: 'timestamp', type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      removalPolicy: cdk.RemovalPolicy.RETAIN,
-      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: false },
-      deletionProtection: false,
-    });
-
-    this.ticksTable = ticksTable;
 
     // -----------------------------------------------------------------------
     // MarketTicksV2 (§17.5): one item per trade.
