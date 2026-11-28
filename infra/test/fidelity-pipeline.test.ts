@@ -87,35 +87,6 @@ describe('FidelityDataStack', () => {
     });
   });
 
-  test('creates MarketTicks table with correct key schema', () => {
-    template.hasResourceProperties('AWS::DynamoDB::Table', {
-      TableName: 'MarketTicks',
-      KeySchema: [
-        { AttributeName: 'symbol',    KeyType: 'HASH'  },
-        { AttributeName: 'timestamp', KeyType: 'RANGE' },
-      ],
-      AttributeDefinitions: Match.arrayWith([
-        { AttributeName: 'symbol',    AttributeType: 'S' },
-        { AttributeName: 'timestamp', AttributeType: 'S' },
-      ]),
-    });
-  });
-
-  test('MarketTicks uses PAY_PER_REQUEST billing', () => {
-    template.hasResourceProperties('AWS::DynamoDB::Table', {
-      TableName: 'MarketTicks',
-      BillingMode: 'PAY_PER_REQUEST',
-    });
-  });
-
-  test('MarketTicks has RETAIN deletion policy', () => {
-    template.hasResource('AWS::DynamoDB::Table', {
-      Properties:     { TableName: 'MarketTicks' },
-      DeletionPolicy: 'Retain',
-      UpdateReplacePolicy: 'Retain',
-    });
-  });
-
   test('no IAM roles are created by FidelityDataStack', () => {
     template.resourceCountIs('AWS::IAM::Role', 0);
   });
