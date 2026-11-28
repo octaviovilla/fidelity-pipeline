@@ -96,20 +96,15 @@ const DATASETS: DashboardDatasetSpec[] = [
 const BASE_TABLES = ['holdings', 'market_ticks', 'portfolio_valuations'];
 
 /**
- * QuickSight datasets + Lake Formation access for the personal portfolio
- * dashboard, built on top of FidelityLakeStack's Athena views.
+ * QuickSight datasets + Lake Formation access + a minimal first-pass
+ * analysis for the personal portfolio dashboard, built on top of
+ * FidelityLakeStack's Athena views.
  *
- * IMPORTANT — this stack's 4 CfnDataSet resources were originally created
- * by hand via the AWS CLI (2026-11-28) with the same physical DataSetIds
- * used here. A normal `cdk deploy` of this stack will try to CREATE them
- * and fail with "already exists". Adopt them first:
- *
- *   cdk import FidelityDashboardStack --resource-mapping import/dashboard-mapping.json
- *
- * mapping each DataSetXxx logical id to its existing physical DataSetId
- * (see DATASETS above). Only after the import succeeds does a normal
- * `cdk deploy`/pipeline run apply further changes (e.g. the calculated
- * fields, or the analysis/dashboard added below) safely.
+ * IMPORTANT — this stack's 4 CfnDataSet resources and 9 LakeFormation
+ * grants were originally created by hand / imported via `cdk import` on
+ * 2026-11-28 (see PLAN.md). A normal `cdk deploy` on a clean account would
+ * try to CREATE them and fail with "already exists" — import first using
+ * infra/import/dashboard-mapping.json and infra/import/dashboard-grants-mapping.json.
  */
 export class FidelityDashboardStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -122,10 +117,10 @@ export class FidelityDashboardStack extends cdk.Stack {
     // Lake Formation: grant the QuickSight USER arn (not the IAM service
     // role — confirmed 2026-11-28 that QuickSight's own LF integration
     // checks the quicksight:user/... principal type, never the assumed
-    // IAM role seen in CloudTrail) DESCRIBE on the catalog and both
-    // databases QuickSight's queries touch, plus SELECT+DESCRIBE on the
-    // 4 views AND their 3 underlying base tables (views fail with
-    // "table does not exist" if the base tables aren't separately granted).
+    // IAM role seen in CloudTrail) DESCRIBE on both databases QuickSight's
+    // queries touch, plus SELECT+DESCRIBE on the 4 views AND their 3
+    // underlying base tables (views fail with "table does not exist" if
+    // the base tables aren't separately granted).
     // ---------------------------------------------------------------------
     const grant = (
       lid: string,
@@ -138,12 +133,11 @@ export class FidelityDashboardStack extends cdk.Stack {
         permissions,
         permissionsWithGrantOption: [],
       });
-      // Same lesson as the 4 datasets above: `cdk import` sets
-      // DeletionPolicy: Retain automatically on every imported grant, but
-      // without declaring it explicitly in code too, the next `cdk diff`
-      // shows it as a removal. Both policies are needed (CloudFormation
-      // Validate W3011) or an update-triggered replacement could still
-      // delete the grant.
+      // `cdk import` sets DeletionPolicy: Retain automatically on every
+      // imported grant, but without declaring it explicitly in code too,
+      // the next `cdk diff` shows it as a removal. Both policies are
+      // needed (CloudFormation Validate W3011) or an update-triggered
+      // replacement could still delete the grant.
       g.cfnOptions.deletionPolicy = cdk.CfnDeletionPolicy.RETAIN;
       g.cfnOptions.updateReplacePolicy = cdk.CfnDeletionPolicy.RETAIN;
       return g;
@@ -159,14 +153,11 @@ export class FidelityDashboardStack extends cdk.Stack {
     // values are not allowed in templates"). FidelityLakeStack's own
     // grant() helper never grants at the catalog level either — only
     // database/table/tableWildcard/dataLocation, all of which worked here
-    // too (see QsLakeDbDescribe, QsDefaultDbDescribe, QsBaseTable_*,
-    // QsView_* below). The catalog-level grant made by hand on 2026-11-28
+    // too. The catalog-level grant made by hand on 2026-11-28
     // (`arn:aws:quicksight:...:user/default/exerciseuser` → DESCRIBE on
     // the Data Catalog) is left in place in AWS, outside CDK, rather than
     // risk a deploy that revokes it while this CDK-expression bug is
-    // unresolved. Revisit once a newer aws-cdk-lib fixes the validator,
-    // or once it's confirmed (by temporarily revoking it live) whether
-    // this grant is actually load-bearing for the 4 datasets at all.
+    // unresolved.
     grant('QsLakeDbDescribe', { database: { catalogId: this.account, name: 'fidelity_lake' } }, ['DESCRIBE']);
     grant('QsDefaultDbDescribe', { database: { catalogId: this.account, name: 'default' } }, ['DESCRIBE']);
 
@@ -184,6 +175,8 @@ export class FidelityDashboardStack extends cdk.Stack {
     // ---------------------------------------------------------------------
     // QuickSight datasets (SPICE import from the 4 Athena views).
     // ---------------------------------------------------------------------
+    const dataSetConstructs: Record<string, quicksight.CfnDataSet> = {};
+
     for (const d of DATASETS) {
       const physicalTableId = `${d.id}Table`;
       const allColumnNames = d.columns.map((c) => c.name);
@@ -246,6 +239,83 @@ export class FidelityDashboardStack extends cdk.Stack {
       // update that forces replacement would still delete the old resource).
       dataSet.cfnOptions.deletionPolicy = cdk.CfnDeletionPolicy.RETAIN;
       dataSet.cfnOptions.updateReplacePolicy = cdk.CfnDeletionPolicy.RETAIN;
+
+      dataSetConstructs[d.id] = dataSet;
     }
+
+    // ---------------------------------------------------------------------
+    // Minimal first-pass analysis: one sheet, two visuals, no calculated
+    // fields or filters yet. Deliberately small (see PLAN.md 2026-11-28
+    // entry on this stack) given how many non-obvious CloudFormation
+    // failure modes the dataset/grant resources above already hit today.
+    // Confirm this deploys and renders before adding the KPI band, filters,
+    // or the other two planned sheets.
+    // ---------------------------------------------------------------------
+    const intradayArn = `arn:aws:quicksight:${this.region}:${this.account}:dataset/fidelity-portfolio-value-intraday`;
+    const positionPnlArn = `arn:aws:quicksight:${this.region}:${this.account}:dataset/fidelity-position-pnl`;
+
+    const analysis = new quicksight.CfnAnalysis(this, 'PortfolioAnalysis', {
+      awsAccountId: this.account,
+      analysisId: 'fidelity-portfolio-overview',
+      name: 'Portfolio Overview',
+      permissions: [{
+        principal: qsUserArn,
+        actions: [
+          'quicksight:DescribeAnalysis', 'quicksight:DescribeAnalysisPermissions',
+          'quicksight:UpdateAnalysis', 'quicksight:DeleteAnalysis',
+          'quicksight:QueryAnalysis', 'quicksight:UpdateAnalysisPermissions',
+        ],
+      }],
+      definition: {
+        dataSetIdentifierDeclarations: [
+          { dataSetArn: intradayArn, identifier: 'PortfolioValueIntraday' },
+          { dataSetArn: positionPnlArn, identifier: 'PositionPnl' },
+        ],
+        sheets: [{
+          sheetId: 'overview',
+          name: 'Portfolio Overview',
+          visuals: [
+            {
+              lineChartVisual: {
+                visualId: 'value_trend',
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Portfolio value over time' } },
+                chartConfiguration: {
+                  fieldWells: {
+                    lineChartAggregatedFieldWells: {
+                      category: [{ dateDimensionField: { fieldId: 'valued_at_dim', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'valued_at' } } }],
+                      values: [{ numericalMeasureField: { fieldId: 'total_value_measure', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'total_value' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } }],
+                    },
+                  },
+                },
+              },
+            },
+            {
+              tableVisual: {
+                visualId: 'positions_table',
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Positions' } },
+                chartConfiguration: {
+                  fieldWells: {
+                    tableAggregatedFieldWells: {
+                      groupBy: [
+                        { categoricalDimensionField: { fieldId: 'account_name_dim', column: { dataSetIdentifier: 'PositionPnl', columnName: 'account_name' } } },
+                        { categoricalDimensionField: { fieldId: 'symbol_dim', column: { dataSetIdentifier: 'PositionPnl', columnName: 'symbol' } } },
+                      ],
+                      values: [
+                        { numericalMeasureField: { fieldId: 'units_measure', column: { dataSetIdentifier: 'PositionPnl', columnName: 'units' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } },
+                        { numericalMeasureField: { fieldId: 'market_value_measure', column: { dataSetIdentifier: 'PositionPnl', columnName: 'market_value' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } },
+                        { numericalMeasureField: { fieldId: 'unrealized_pnl_measure', column: { dataSetIdentifier: 'PositionPnl', columnName: 'unrealized_pnl' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        }],
+      },
+    });
+
+    analysis.addDependency(dataSetConstructs['PortfolioValueIntraday']);
+    analysis.addDependency(dataSetConstructs['PositionPnl']);
   }
 }
