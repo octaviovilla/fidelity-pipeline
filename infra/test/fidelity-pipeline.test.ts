@@ -445,3 +445,47 @@ describe('FidelityLakeStack', () => {
     expect(JSON.stringify(s.Properties.CreateTableDefaultPermissions)).toContain('IAM_ALLOWED_PRINCIPALS');
   });
 });
+
+// ---------------------------------------------------------------------------
+// FidelityDashboardStack
+// ---------------------------------------------------------------------------
+
+describe('FidelityDashboardStack', () => {
+  let template: Template;
+
+  beforeAll(() => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { FidelityDashboardStack } = require('../lib/dashboard-stack');
+    const app = makeApp();
+    const stack = new FidelityDashboardStack(app, 'FidelityDashboardStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  test('creates all 4 QuickSight datasets with the real DataSetIds from the 2026-11-28 hand-created ones', () => {
+    const ids = ['fidelity-daily-account-value', 'fidelity-position-pnl', 'fidelity-daily-ticks', 'fidelity-portfolio-value-intraday'];
+    for (const id of ids) {
+      template.hasResourceProperties('AWS::QuickSight::DataSet', Match.objectLike({ DataSetId: id }));
+    }
+  });
+
+  test('every dataset uses SPICE import mode', () => {
+    const sets = Object.values(template.findResources('AWS::QuickSight::DataSet')) as any[];
+    expect(sets.length).toBe(4);
+    for (const s of sets) {
+      expect(s.Properties.ImportMode).toBe('SPICE');
+    }
+  });
+
+  test('grants the QuickSight USER arn, not the IAM role, on the catalog and both databases', () => {
+    const grants = Object.values(template.findResources('AWS::LakeFormation::PrincipalPermissions')) as any[];
+    const principals = grants.map((g) => g.Properties.Principal.DataLakePrincipalIdentifier);
+    expect(principals.every((p: string) => p.startsWith('arn:aws:quicksight:'))).toBe(true);
+    expect(principals.some((p: string) => p.includes(':user/default/'))).toBe(true);
+  });
+
+  test('grants cover the catalog, both databases, the 3 base tables and the 4 views', () => {
+    const grants = Object.values(template.findResources('AWS::LakeFormation::PrincipalPermissions')) as any[];
+    // 1 catalog + 2 databases + 3 base tables + 4 views = 10 grants
+    expect(grants.length).toBe(10);
+  });
+});
