@@ -1,0 +1,18 @@
+{
+  "DataSetDailyAccountValue": {
+    "AwsAccountId": "378269357301",
+    "DataSetId": "fidelity-daily-account-value"
+  },
+  "DataSetPositionPnl": {
+    "AwsAccountId": "378269357301",
+    "DataSetId": "fidelity-position-pnl"
+  },
+  "DataSetDailyTicks": {
+    "AwsAccountId": "378269357301",
+    "DataSetId": "fidelity-daily-ticks"
+  },
+  "DataSetPortfolioValueIntraday": {
+    "AwsAccountId": "378269357301",
+    "DataSetId": "fidelity-portfolio-value-intraday"
+  }
+}
