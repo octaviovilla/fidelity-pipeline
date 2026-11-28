@@ -1,6 +1,6 @@
 # Fidelity Portfolio Pipeline (SnapTrade + Alpaca → AWS)
 
-> **Status (2026-11-21):** All infrastructure is defined in AWS CDK (TypeScript) and deployed by CodePipeline from `main`. Phases 1–5b of [PLAN.md](PLAN.md) are complete. The market stream still runs on EC2 while its Fargate replacement waits to be switched on.
+> **Status (2026-11-28):** All infrastructure is defined in AWS CDK (TypeScript) and deployed by CodePipeline from `main`. Phases 1–5b of [PLAN.md](PLAN.md) are complete. The market stream runs solely on Fargate — EC2 (`AlpacaMarketStream`) has been terminated, its security group and key pair deleted, `MarketStreamRole` narrowed to drop EC2 entirely, the legacy `MarketTicks` table backed up and deleted, and the old `fidelity-lambda-deploy-24309` S3 bucket retired. A missing-trades alarm (`market-stream-no-trades-flushed`), gated to market hours by a small `AlarmGate` Lambda on a schedule, watches the stream.
 > **Region:** `us-east-1` · **Repo:** private, `github.com/octaviovilla/fidelity-pipeline`
 
 ## Overview
@@ -23,8 +23,9 @@ The pipeline **never places orders.** Fidelity doesn't allow programmatic tradin
   2 retries + DLQ)               ▼
                          DynamoDB FidelityHoldings ─────────┐
                                                              │
- Alpaca IEX websocket ─▶ market stream (EC2 today,           │
- (30 symbols)            Fargate built, 0 tasks)             │
+ Alpaca IEX websocket ─▶ market stream (Fargate, cluster     │
+ (30 symbols)            fidelity-stream; sole writer        │
+                         since 2026-11-24, EC2 retired)       │
                                  │                           │
                                  ▼                           ▼
                          DynamoDB MarketTicksV2 ─▶ Lambda ValuePortfolio ─▶ DynamoDB PortfolioValuations
@@ -47,9 +48,9 @@ Everything is deployed by one pipeline stack, `FidelityPipelineStack`, through i
 |---|---|---|
 | `FidelityPipelineStack` | CodePipeline `FidelityPipeline`: GitHub source, tests, synth, Data stack approval, smoke test, email alerts | `infra/lib/pipeline-stack.ts` |
 | `FidelityNetworkStack` | Default VPC lookup and a placeholder resource. Can manage the flow log later (`manageFlowLog`, off) | `infra/lib/network-stack.ts` |
-| `FidelityDataStack` | DynamoDB tables `FidelityHoldings`, `MarketTicks` (legacy), `MarketTicksV2`, `PortfolioValuations` | `infra/lib/data-stack.ts` |
+| `FidelityDataStack` | DynamoDB tables `FidelityHoldings`, `MarketTicksV2`, `PortfolioValuations` (legacy `MarketTicks` retired 2026-11-28) | `infra/lib/data-stack.ts` |
 | `FidelityIngestStack` | `PullFidelityPortfolio`, `ValuePortfolio`, their roles, schedules, dead-letter queue, alarms and log groups | `infra/lib/ingest-stack.ts` |
-| `FidelityStreamStack` | `MarketStreamRole`, its instance profile, and the Fargate cluster, task definition and service | `infra/lib/stream-stack.ts` |
+| `FidelityStreamStack` | `MarketStreamRole` (ECS-tasks only, no EC2 trust or instance profile since 2026-11-28), the Fargate cluster/task definition/service, the missing-trades alarm, and the `AlarmGate` Lambda + schedules that gate it to market hours | `infra/lib/stream-stack.ts` |
 | `FidelityLakeStack` | Lake bucket, `ExportLake`, Glue database and tables, Athena workgroup, Lake Formation settings and grants | `infra/lib/lake-stack.ts` |
 
 Stage wiring: `infra/lib/stage.ts`. App entry point: `infra/bin/fidelity-pipeline.ts`. Tests: `infra/test/fidelity-pipeline.test.ts`.
@@ -62,17 +63,15 @@ fidelity-pipeline/
 ├── infra/                         CDK app (TypeScript)
 │   ├── bin/fidelity-pipeline.ts
 │   ├── lib/                       stacks listed above
-│   ├── test/fidelity-pipeline.test.ts
-│   └── import/                    resource mappings used for the Phase 2 import
+│   └── test/fidelity-pipeline.test.ts
 ├── src/
 │   ├── pull_portfolio/            PullFidelityPortfolio Lambda
 │   ├── value_portfolio/           ValuePortfolio Lambda
 │   ├── export_lake/               ExportLake Lambda
 │   └── market_stream/             stream_alpaca.py, Dockerfile, portfolio_valuation.py (local console version)
-├── scripts/                       one-off scripts (MarketTicksV2 backfill, account label repair)
+├── scripts/                       (empty — the one-off MarketTicksV2 backfill and account-label repair scripts were deleted 2026-11-28; both had already done their job)
 └── docs/
     ├── live/                      AWS settings captured before the import
-    ├── phase1-drift-check.md · phase2-runbook.md
     └── athena-views/              CREATE VIEW statements (one file per view)
 ```
 
@@ -83,12 +82,10 @@ fidelity-pipeline/
 | Lambda | `PullFidelityPortfolio` | Lists accounts with SnapTrade's `list_all_user_accounts` (falls back to `list_user_accounts`), fetches positions and saves a snapshot |
 | Lambda | `ValuePortfolio` | Values the latest snapshot with Alpaca prices no more than 15 minutes old; older prices fall back to the snapshot price |
 | Lambda | `ExportLake` | Copies one UTC day of all three datasets to S3 as gzipped JSON Lines |
-| Stream | `alpaca-stream` on EC2 `AlpacaMarketStream` | Writes each trade to `MarketTicksV2`. Writes to `MarketTicks` are turned off with `LEGACY_TICKS_TABLE=` |
-| Stream (standby) | ECS service `market-stream` on cluster `fidelity-stream` | Same code in a container on arm64 Fargate. `STREAM_DESIRED_COUNT = 0` until the switchover |
+| Stream | ECS service `market-stream` on cluster `fidelity-stream` | Same `stream_alpaca.py` code in a container on arm64 Fargate, `STREAM_DESIRED_COUNT = 1`. Sole writer to `MarketTicksV2` since the 2026-11-24 handoff (EC2 `AlpacaMarketStream` is retired) |
 | Table | `FidelityHoldings` | PK `account_id`, SK `snapshot_time`. Account numbers stored as `****1234` |
 | Table | `MarketTicksV2` | PK `symbol`, SK `ts_id` (`<timestamp>#<trade id>`), 90-day TTL, point-in-time recovery, deletion protection |
 | Table | `PortfolioValuations` | PK `account_id`, SK `valued_at`, point-in-time recovery, deletion protection |
-| Table (legacy) | `MarketTicks` | Frozen since 2026-11-20. Its rows were copied into `MarketTicksV2`. To be retired |
 | Lake | S3 `fidelity-lake-<account>-us-east-1` | Private, encrypted, versioned, kept if the stack is deleted |
 | Catalog | Glue `fidelity_lake` | Tables `holdings`, `market_ticks`, `portfolio_valuations`, each partitioned by `dt` |
 | Query | Athena workgroup `fidelity` | Results in the lake bucket, 10 GB scan limit per query |
@@ -111,7 +108,8 @@ Each role is defined in CDK and limited to what its job needs.
 | `PullPortfolioRole` | `PullFidelityPortfolio` | Write to `FidelityHoldings`, read the SnapTrade secret, write its own logs |
 | `ValuePortfolioRole` | `ValuePortfolio` | Read `FidelityHoldings` and `MarketTicksV2`, write to `PortfolioValuations`, write its own logs |
 | `ExportLakeRole` | `ExportLake` | Read the 3 tables, write to the lake's `curated/` folder, write its own logs |
-| `MarketStreamRole` | EC2 server (instance profile) and Fargate task | Write to `MarketTicks` and `MarketTicksV2`, read the Alpaca secret |
+| `MarketStreamRole` | Fargate task only (`ecs-tasks.amazonaws.com`; EC2 trust and instance profile removed 2026-11-28) | Write to `MarketTicksV2` only (legacy `MarketTicks` access removed), read the Alpaca secret |
+| `AlarmGateRole` | `AlarmGate` Lambda | `cloudwatch:EnableAlarmActions`/`DisableAlarmActions` on the `market-stream-no-trades-flushed` alarm only |
 | `HourlySnapshotSchedulerRole`, `ValuePortfolioSchedulerRole`, `ExportLakeSchedulerRole` | Their schedules | Start their own Lambda only |
 | `FidelityLakeFormationDataAccess` | Lake Formation | Read the lake's `curated/` folder |
 | `FidelityLakeReader` | Analysts (assumed by anyone in the account) | Query the lake through Athena, **without** the `account_number` column |
@@ -165,19 +163,16 @@ aws lambda invoke --function-name ExportLake --cli-read-timeout 900 \
 aws logs tail /aws/lambda/PullFidelityPortfolio --since 1h
 aws logs tail /ecs/market-stream --since 30m
 
+# Count flushed trades / scan for stream errors over the last few days
+aws logs tail /ecs/market-stream --since 4d --format short | grep -c Flushed
+aws logs tail /ecs/market-stream --since 4d --format short | grep -iE "error|exception|connection limit"
+
 # Alarm states
 aws cloudwatch describe-alarms --query "MetricAlarms[].[AlarmName,StateValue]" --output text
 
 # Pipeline status
 aws codepipeline get-pipeline-state --name FidelityPipeline \
   --query "stageStates[].[stageName,latestExecution.status]" --output table
-```
-
-On the EC2 server (EC2 console → `AlpacaMarketStream` → Connect → EC2 Instance Connect):
-
-```bash
-systemctl is-active alpaca-stream
-journalctl -u alpaca-stream --since today --no-pager | grep -c Flushed
 ```
 
 ## Monitoring
@@ -189,6 +184,7 @@ journalctl -u alpaca-stream --since today --no-pager | grep -c Flushed
 | `HourlyFidelitySnapshot-dlq` | A scheduled run failed after its retries |
 | `ValuePortfolio-errors` | The valuation Lambda errored in the last hour |
 | `ExportLake-errors` | The nightly export failed |
+| `market-stream-no-trades-flushed` | No `Flushed` log lines from the stream for 15 min. Actions are enabled/disabled by `AlarmGate` on a Mon–Fri schedule (6:25 AM PT enable, 1:00 PM PT disable) so it only pages during market hours; **no weekend coverage and no buffer after close** |
 
 All alarms email `vi.octavio11@gmail.com` through `fidelity-app-alerts`, on alarm and on recovery. Log groups keep 90 days for the Lambdas and 30 days for the Fargate stream.
 
@@ -217,31 +213,18 @@ All alarms email `vi.octavio11@gmail.com` through `fidelity-app-alerts`, on alar
 - The old IAM access grant (`IAM_ALLOWED_PRINCIPALS`) was removed from the database, the 3 tables and the 4 views by hand. **If a Glue table or view is ever recreated, remove it again.**
 - The **root user can't use Lake Formation.** Sign in to the console as `exerciseuser` to query the lake.
 
-## Market stream server (EC2)
+## Market stream server (EC2) — retired 2026-11-28
 
-| Setting | Value |
+Until 2026-11-24 the stream ran on an EC2 instance; Fargate has been the sole writer since. On 2026-11-28 the instance, its security group and key pair were retired entirely:
+
+| Setting | Final value (now retired) |
 |---|---|
-| Instance | `i-01268aa996c1f8237`, name `AlpacaMarketStream`, `t3.micro`, Amazon Linux 2023 |
-| Service | systemd `alpaca-stream` running `~/stream_alpaca.py` (same code as `src/market_stream/stream_alpaca.py`) |
-| Settings | `/etc/systemd/system/alpaca-stream.service.d/no-legacy.conf` sets `LEGACY_TICKS_TABLE=` |
-| IAM | Instance profile `MarketStreamInstanceProfile` (`MarketStreamRole`) |
-| Security group | `launch-wizard-1`: inbound TCP 22 from `18.206.107.24/29` (EC2 Instance Connect) only |
-| Flow logs | `fl-0effc84b997d0a75e` → `/vpc/flowlogs/vpc-15105c71`, 30 days, role `FidelityVpcFlowLogsRole` |
-| Disk | 8 GB gp3, **not encrypted** |
+| Instance | `i-01268aa996c1f8237`, name `AlpacaMarketStream`, `t3.micro` — **terminated** |
+| Security group | `launch-wizard-1` (`sg-0c127e823a8142584`) — **deleted** |
+| Key pair | `TradingPipeline` — **deleted** |
+| IAM | Instance profile `MarketStreamInstanceProfile` — **removed from CDK and destroyed**; `MarketStreamRole` no longer trusts `ec2.amazonaws.com` |
 
-The server will be retired once the Fargate service has run cleanly for a trading day.
-
-**Undo commands for the hand-made EC2 changes:**
-
-```bash
-# Re-open SSH to everyone (only if locked out)
-aws ec2 authorize-security-group-ingress --group-id sg-0c127e823a8142584 \
-  --ip-permissions '[{"IpProtocol":"tcp","FromPort":22,"ToPort":22,"IpRanges":[{"CidrIp":"0.0.0.0/0"}]}]'
-
-# Turn writes to the legacy MarketTicks table back on
-sudo rm /etc/systemd/system/alpaca-stream.service.d/no-legacy.conf
-sudo systemctl daemon-reload && sudo systemctl restart alpaca-stream
-```
+There is no undo for this section anymore — the instance, security group and key pair are gone with no snapshot taken (the Fargate stream had already been the sole writer for 4 days with no gaps before this was done, and nothing on the instance held state that wasn't already in DynamoDB/S3). Flow logs (`fl-0effc84b997d0a75e`) stop recording for this instance now that it no longer exists; the flow log resource itself is unrelated to the instance's lifecycle and is unaffected.
 
 ## Known issues and to-dos
 
@@ -250,13 +233,14 @@ sudo systemctl daemon-reload && sudo systemctl restart alpaca-stream
 | 1 | Turn on MFA for `exerciseuser` (Lake Formation admin, console sign-in) | **Open, most important** |
 | 2 | Make new SnapTrade and Alpaca keys (old ones were in plain text before 2026-11-15) | Open |
 | 3 | Replace `exerciseuser`'s long-lived access keys with SSO | Open |
-| 4 | Switch the stream to Fargate: set `STREAM_DESIRED_COUNT = 1`, run alongside EC2 for a trading day | Planned 2026-11-23 |
-| 5 | Stop the EC2 stream, then terminate the instance, `launch-wizard-1` and key pair `TradingPipeline` | After step 4 |
-| 6 | Narrow `MarketStreamRole` to `MarketTicksV2` only, remove EC2 from its trust policy and the instance profile | After step 5 |
-| 7 | Alarm when no trades are saved for 15 minutes during market hours | Open |
-| 8 | Delete the old deploy bucket `fidelity-lambda-deploy-24309` | Open |
-| 9 | Back up and retire `MarketTicks` | In 1–2 weeks |
+| 4 | Switch the stream to Fargate (direct handoff, not side-by-side — Alpaca's free plan allows only 1 live connection per account) | ✅ 2026-11-24 |
+| 5 | Stop the EC2 stream, then terminate the instance, `launch-wizard-1` and key pair `TradingPipeline` | ✅ 2026-11-28 |
+| 6 | Narrow `MarketStreamRole` to `MarketTicksV2` only, remove EC2 from its trust policy and the instance profile | ✅ 2026-11-28 |
+| 7 | Alarm when no trades are saved for 15 minutes during market hours | ✅ 2026-11-28 (gated to market hours by `AlarmGate`; known gaps — no weekend coverage, no buffer after close, see [PLAN.md](PLAN.md)) |
+| 8 | Delete the old deploy bucket `fidelity-lambda-deploy-24309` | ✅ 2026-11-28 (contents archived to `archive/fidelity-lambda-deploy-24309-backup/` first) |
+| 9 | Back up and retire `MarketTicks` | ✅ 2026-11-28 (backup `MarketTicks-pre-retirement-20261128`, then deleted) |
 | 10 | Optional: Parquet in the lake; create the Athena views from the pipeline | Optional |
+| 11 | Confirm the `fidelity-stream-alerts` SNS email subscription (`vi.octavio11@gmail.com`) | Check — was `PendingConfirmation` as of 2026-11-28 |
 
 ## Changelog
 
@@ -268,3 +252,5 @@ sudo systemctl daemon-reload && sudo systemctl restart alpaca-stream
 | 2026-11-17 | `TradingPipelineRole` deleted. `MarketTicksV2` deployed; stream writes to both tables |
 | 2026-11-20 | 467,208 legacy trades copied into `MarketTicksV2`. Legacy writes stopped. `ValuePortfolio` live. Account label bug fixed and repaired. Full account numbers masked everywhere; Phase 2 backups deleted |
 | 2026-11-21 | Fargate stream built (0 tasks). Data lake live (S3, `ExportLake`, Glue, Athena). Lake Formation enforced. Athena views created |
+| 2026-11-24 | Stream cut over to Fargate (`STREAM_DESIRED_COUNT = 1`), via a direct EC2→Fargate handoff rather than a side-by-side run (Alpaca's free plan allows only 1 live data connection per account). Build images switched to the ECR Public mirror after a Docker Hub pull-rate-limit failure |
+| 2026-11-28 | Missing-trades alarm added (`market-stream-no-trades-flushed`), gated to market hours by a new `AlarmGate` Lambda + schedules. `MarketStreamRole` narrowed off EC2 (trust policy, instance profile, legacy `MarketTicks` write access all removed). `MarketTicks` backed up then deleted. EC2 instance `AlpacaMarketStream`, its security group and key pair retired. Old deploy bucket `fidelity-lambda-deploy-24309` emptied (contents archived locally) and deleted |
