@@ -261,9 +261,14 @@ export class FidelityDashboardStack extends cdk.Stack {
       permissions: [{
         principal: qsUserArn,
         actions: [
+          // Valid permission set for AWS::QuickSight::Analysis (found live,
+          // 2026-11-28, via VALIDATION_ERROR naming the exact required
+          // list): RestoreAnalysis is required here even though it has no
+          // obvious counterpart action we're otherwise using.
           'quicksight:DescribeAnalysis', 'quicksight:DescribeAnalysisPermissions',
           'quicksight:UpdateAnalysis', 'quicksight:DeleteAnalysis',
           'quicksight:QueryAnalysis', 'quicksight:UpdateAnalysisPermissions',
+          'quicksight:RestoreAnalysis',
         ],
       }],
       definition: {
