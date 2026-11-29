@@ -282,7 +282,13 @@ export class FidelityDashboardStack extends cdk.Stack {
                 chartConfiguration: {
                   fieldWells: {
                     lineChartAggregatedFieldWells: {
-                      category: [{ dateDimensionField: { fieldId: 'valued_at_dim', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'valued_at' } } }],
+                      // `valued_at` is a STRING column in this view (not
+                      // DATETIME), so dateDimensionField is rejected at
+                      // deploy time with COLUMN_TYPE_INCOMPATIBLE — found
+                      // live, 2026-11-28. categoricalDimensionField works
+                      // fine here since the ISO-formatted strings still
+                      // sort and plot correctly as the category axis.
+                      category: [{ categoricalDimensionField: { fieldId: 'valued_at_dim', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'valued_at' } } }],
                       values: [{ numericalMeasureField: { fieldId: 'total_value_measure', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'total_value' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } }],
                     },
                   },
