@@ -244,35 +244,38 @@ export class FidelityDashboardStack extends cdk.Stack {
     }
 
     // ---------------------------------------------------------------------
-    // Minimal first-pass analysis: one sheet, two visuals, no calculated
-    // fields or filters yet. Deliberately small (see PLAN.md 2026-11-28
-    // entry on this stack) given how many non-obvious CloudFormation
-    // failure modes the dataset/grant resources above already hit today.
-    // Confirm this deploys and renders before adding the KPI band, filters,
-    // or the other two planned sheets.
+    // Full 3-sheet analysis: Portfolio Overview (KPIs + value trend +
+    // positions), Positions (position-weight detail), Market (daily ticks).
+    // Two live-only validation rules confirmed earlier today, applied here
+    // proactively since cdk synth never catches either:
+    //   1. A *DimensionField tied to a DATETIME-required field type
+    //      (dateDimensionField) needs a real DATETIME column. Every date-ish
+    //      column here (`dt`, `valued_at`) is STRING in the source views,
+    //      so every date-ish field well below uses categoricalDimensionField.
+    //   2. AWS::QuickSight::Analysis's valid permission set requires
+    //      quicksight:RestoreAnalysis alongside the more obvious actions.
     // ---------------------------------------------------------------------
+    const dailyAccountValueArn = `arn:aws:quicksight:${this.region}:${this.account}:dataset/fidelity-daily-account-value`;
+    const dailyTicksArn = `arn:aws:quicksight:${this.region}:${this.account}:dataset/fidelity-daily-ticks`;
     const intradayArn = `arn:aws:quicksight:${this.region}:${this.account}:dataset/fidelity-portfolio-value-intraday`;
     const positionPnlArn = `arn:aws:quicksight:${this.region}:${this.account}:dataset/fidelity-position-pnl`;
+
+    const analysisPermissionActions = [
+      'quicksight:DescribeAnalysis', 'quicksight:DescribeAnalysisPermissions',
+      'quicksight:UpdateAnalysis', 'quicksight:DeleteAnalysis',
+      'quicksight:QueryAnalysis', 'quicksight:UpdateAnalysisPermissions',
+      'quicksight:RestoreAnalysis',
+    ];
 
     const analysis = new quicksight.CfnAnalysis(this, 'PortfolioAnalysis', {
       awsAccountId: this.account,
       analysisId: 'fidelity-portfolio-overview',
       name: 'Portfolio Overview',
-      permissions: [{
-        principal: qsUserArn,
-        actions: [
-          // Valid permission set for AWS::QuickSight::Analysis (found live,
-          // 2026-11-28, via VALIDATION_ERROR naming the exact required
-          // list): RestoreAnalysis is required here even though it has no
-          // obvious counterpart action we're otherwise using.
-          'quicksight:DescribeAnalysis', 'quicksight:DescribeAnalysisPermissions',
-          'quicksight:UpdateAnalysis', 'quicksight:DeleteAnalysis',
-          'quicksight:QueryAnalysis', 'quicksight:UpdateAnalysisPermissions',
-          'quicksight:RestoreAnalysis',
-        ],
-      }],
+      permissions: [{ principal: qsUserArn, actions: analysisPermissionActions }],
       definition: {
         dataSetIdentifierDeclarations: [
+          { dataSetArn: dailyAccountValueArn, identifier: 'DailyAccountValue' },
+          { dataSetArn: dailyTicksArn, identifier: 'DailyTicks' },
           { dataSetArn: intradayArn, identifier: 'PortfolioValueIntraday' },
           { dataSetArn: positionPnlArn, identifier: 'PositionPnl' },
         ],
@@ -281,18 +284,45 @@ export class FidelityDashboardStack extends cdk.Stack {
           name: 'Portfolio Overview',
           visuals: [
             {
+              kpiVisual: {
+                visualId: 'kpi_total_value',
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Total Value' } },
+                chartConfiguration: {
+                  fieldWells: {
+                    values: [{ numericalMeasureField: { fieldId: 'kpi_total_value_measure', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'total_value' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } }],
+                  },
+                },
+              },
+            },
+            {
+              kpiVisual: {
+                visualId: 'kpi_unrealized_pnl',
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Unrealized P&L' } },
+                chartConfiguration: {
+                  fieldWells: {
+                    values: [{ numericalMeasureField: { fieldId: 'kpi_unrealized_pnl_measure', column: { dataSetIdentifier: 'DailyAccountValue', columnName: 'unrealized_pnl' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } }],
+                  },
+                },
+              },
+            },
+            {
+              kpiVisual: {
+                visualId: 'kpi_return_pct',
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Return %' } },
+                chartConfiguration: {
+                  fieldWells: {
+                    values: [{ numericalMeasureField: { fieldId: 'kpi_return_pct_measure', column: { dataSetIdentifier: 'DailyAccountValue', columnName: 'Return Pct' }, aggregationFunction: { simpleNumericalAggregation: 'AVERAGE' } } }],
+                  },
+                },
+              },
+            },
+            {
               lineChartVisual: {
                 visualId: 'value_trend',
                 title: { visibility: 'VISIBLE', formatText: { plainText: 'Portfolio value over time' } },
                 chartConfiguration: {
                   fieldWells: {
                     lineChartAggregatedFieldWells: {
-                      // `valued_at` is a STRING column in this view (not
-                      // DATETIME), so dateDimensionField is rejected at
-                      // deploy time with COLUMN_TYPE_INCOMPATIBLE — found
-                      // live, 2026-11-28. categoricalDimensionField works
-                      // fine here since the ISO-formatted strings still
-                      // sort and plot correctly as the category axis.
                       category: [{ categoricalDimensionField: { fieldId: 'valued_at_dim', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'valued_at' } } }],
                       values: [{ numericalMeasureField: { fieldId: 'total_value_measure', column: { dataSetIdentifier: 'PortfolioValueIntraday', columnName: 'total_value' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } }],
                     },
@@ -300,10 +330,15 @@ export class FidelityDashboardStack extends cdk.Stack {
                 },
               },
             },
+          ],
+        }, {
+          sheetId: 'positions',
+          name: 'Positions',
+          visuals: [
             {
               tableVisual: {
                 visualId: 'positions_table',
-                title: { visibility: 'VISIBLE', formatText: { plainText: 'Positions' } },
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Positions by account and symbol' } },
                 chartConfiguration: {
                   fieldWells: {
                     tableAggregatedFieldWells: {
@@ -315,6 +350,46 @@ export class FidelityDashboardStack extends cdk.Stack {
                         { numericalMeasureField: { fieldId: 'units_measure', column: { dataSetIdentifier: 'PositionPnl', columnName: 'units' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } },
                         { numericalMeasureField: { fieldId: 'market_value_measure', column: { dataSetIdentifier: 'PositionPnl', columnName: 'market_value' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } },
                         { numericalMeasureField: { fieldId: 'unrealized_pnl_measure', column: { dataSetIdentifier: 'PositionPnl', columnName: 'unrealized_pnl' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } },
+                        { numericalMeasureField: { fieldId: 'position_weight_measure', column: { dataSetIdentifier: 'PositionPnl', columnName: 'Position Weight' }, aggregationFunction: { simpleNumericalAggregation: 'AVERAGE' } } },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        }, {
+          sheetId: 'market',
+          name: 'Market',
+          visuals: [
+            {
+              lineChartVisual: {
+                visualId: 'close_price_trend',
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Close price by symbol' } },
+                chartConfiguration: {
+                  fieldWells: {
+                    lineChartAggregatedFieldWells: {
+                      category: [{ categoricalDimensionField: { fieldId: 'ticks_dt_dim', column: { dataSetIdentifier: 'DailyTicks', columnName: 'dt' } } }],
+                      values: [{ numericalMeasureField: { fieldId: 'close_measure', column: { dataSetIdentifier: 'DailyTicks', columnName: 'close' }, aggregationFunction: { simpleNumericalAggregation: 'AVERAGE' } } }],
+                      colors: [{ categoricalDimensionField: { fieldId: 'ticks_symbol_dim', column: { dataSetIdentifier: 'DailyTicks', columnName: 'symbol' } } }],
+                    },
+                  },
+                },
+              },
+            },
+            {
+              tableVisual: {
+                visualId: 'volatility_table',
+                title: { visibility: 'VISIBLE', formatText: { plainText: 'Daily range by symbol' } },
+                chartConfiguration: {
+                  fieldWells: {
+                    tableAggregatedFieldWells: {
+                      groupBy: [
+                        { categoricalDimensionField: { fieldId: 'ticks_symbol_table_dim', column: { dataSetIdentifier: 'DailyTicks', columnName: 'symbol' } } },
+                      ],
+                      values: [
+                        { numericalMeasureField: { fieldId: 'daily_range_pct_measure', column: { dataSetIdentifier: 'DailyTicks', columnName: 'Daily Range Pct' }, aggregationFunction: { simpleNumericalAggregation: 'AVERAGE' } } },
+                        { numericalMeasureField: { fieldId: 'volume_measure', column: { dataSetIdentifier: 'DailyTicks', columnName: 'volume' }, aggregationFunction: { simpleNumericalAggregation: 'SUM' } } },
                       ],
                     },
                   },
@@ -326,6 +401,8 @@ export class FidelityDashboardStack extends cdk.Stack {
       },
     });
 
+    analysis.addDependency(dataSetConstructs['DailyAccountValue']);
+    analysis.addDependency(dataSetConstructs['DailyTicks']);
     analysis.addDependency(dataSetConstructs['PortfolioValueIntraday']);
     analysis.addDependency(dataSetConstructs['PositionPnl']);
   }
