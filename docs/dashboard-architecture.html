@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Fidelity Portfolio Dashboard — AWS Services Diagram</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-border: #2a2e38;
+    --text: #e8e9ec;
+    --text-muted: #8b8f9a;
+    --accent: #5fb4ff;
+    --accent-2: #ffb020;
+    --line: #3a3f4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 28px; }
+  .lane-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .lanes { display: flex; flex-direction: column; gap: 22px; }
+  .lane { display: flex; align-items: stretch; gap: 14px; flex-wrap: wrap; }
+  .node {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 150px;
+    flex: 1 1 150px;
+    position: relative;
+  }
+  .node.accent { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(95,180,255,0.15); }
+  .svc {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .svc.alt { color: var(--accent-2); }
+  .name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .detail { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+  .arrow-row { display: flex; justify-content: center; align-items: center; margin: -6px 0; gap: 8px; color: var(--text-muted); font-size: 11px; }
+  .arrow-row .arrow { font-size: 16px; color: var(--line); }
+  .legend {
+    margin-top: 32px;
+    display: flex; gap: 20px; flex-wrap: wrap;
+    font-size: 11px; color: var(--text-muted);
+    border-top: 1px solid var(--panel-border);
+    padding-top: 16px;
+  }
+  .legend span.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .dot-ingest { background: var(--accent); }
+  .dot-bi { background: var(--accent-2); }
+</style>
+</head>
+<body>
+
+<h1>Fidelity Portfolio Dashboard — AWS services, source to visual</h1>
+<div class="subtitle">FidelityDashboardStack · FidelityPipeline · as of 2026-11-28</div>
+
+<div class="lanes">
+
+  <div class="lane-label">External sources</div>
+  <div class="lane">
+    <div class="node"><div class="svc">API</div><div class="name">SnapTrade</div><div class="detail">Read-only Fidelity link</div></div>
+    <div class="node"><div class="svc">API</div><div class="name">Alpaca IEX feed</div><div class="detail">Free plan, 1 live connection, 30 symbols</div></div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow">&#9660;</span></div>
+
+  <div class="lane-label">Ingest</div>
+  <div class="lane">
+    <div class="node"><div class="svc">Lambda</div><div class="name">PullFidelityPortfolio</div><div class="detail">Hourly, EventBridge Scheduler</div></div>
+    <div class="node"><div class="svc">ECS Fargate</div><div class="name">market-stream</div><div class="detail">Cluster fidelity-stream, continuous</div></div>
+    <div class="node"><div class="svc">Lambda</div><div class="name">ValuePortfolio</div><div class="detail">Every 15 min, market hours PT</div></div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow">&#9660;</span></div>
+
+  <div class="lane-label">Operational storage</div>
+  <div class="lane">
+    <div class="node"><div class="svc">DynamoDB</div><div class="name">FidelityHoldings</div><div class="detail">PK account_id · SK snapshot_time</div></div>
+    <div class="node"><div class="svc">DynamoDB</div><div class="name">MarketTicksV2</div><div class="detail">PK symbol · SK ts_id · 90-day TTL</div></div>
+    <div class="node"><div class="svc">DynamoDB</div><div class="name">PortfolioValuations</div><div class="detail">PK account_id · SK valued_at</div></div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow">&#9660;</span></div>
+
+  <div class="lane-label">Lake export</div>
+  <div class="lane">
+    <div class="node"><div class="svc">Lambda</div><div class="name">ExportLake</div><div class="detail">Daily 1:30 AM PT &middot; gzipped JSON Lines, one file per dataset per day</div></div>
+    <div class="node"><div class="svc">S3</div><div class="name">fidelity-lake-&lt;account&gt;</div><div class="detail">curated/&lt;dataset&gt;/dt=YYYY-MM-DD/</div></div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow">&#9660;</span></div>
+
+  <div class="lane-label">Catalog &amp; query</div>
+  <div class="lane">
+    <div class="node"><div class="svc">Glue</div><div class="name">fidelity_lake database</div><div class="detail">holdings &middot; market_ticks &middot; portfolio_valuations (partition projection on dt)</div></div>
+    <div class="node"><div class="svc">Athena</div><div class="name">4 views, workgroup "fidelity"</div><div class="detail">v_daily_account_value &middot; v_position_pnl &middot; v_daily_ticks &middot; v_portfolio_value_intraday</div></div>
+    <div class="node"><div class="svc">Lake Formation</div><div class="name">Access control</div><div class="detail">Grants to the QuickSight user ARN, not the IAM service role</div></div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow">&#9660;</span></div>
+
+  <div class="lane-label">BI (Amazon QuickSight)</div>
+  <div class="lane">
+    <div class="node accent"><div class="svc alt">QuickSight</div><div class="name">4 SPICE datasets</div><div class="detail">Daily Account Value &middot; Position PnL &middot; Daily Ticks &middot; Portfolio Value Intraday, each with 1 calculated field</div></div>
+    <div class="node accent"><div class="svc alt">QuickSight</div><div class="name">Analysis "Portfolio Overview"</div><div class="detail">3 sheets: Portfolio Overview (KPIs + trend), Positions, Market</div></div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <span><span class="dot dot-ingest"></span>Managed by FidelityIngestStack / FidelityStreamStack / FidelityLakeStack</span>
+  <span><span class="dot dot-bi"></span>Managed by FidelityDashboardStack</span>
+  <span>All stacks deployed via FidelityPipeline (CodePipeline)</span>
+</div>
+
+</body>
+</html>

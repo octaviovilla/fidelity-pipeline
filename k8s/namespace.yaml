@@ -1,0 +1,6 @@
+# The fidelity namespace. Every workload in this folder lives here, and the
+# Pod Identity associations in infra/lib/eks-stack.ts match on it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fidelity

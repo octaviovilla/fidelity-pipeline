@@ -1,0 +1,31 @@
+# The long-running workload: namespace, service accounts, config, consumer
+# and autoscaler. Apply with:  kubectl apply -k k8s/
+#
+# The two one-off Jobs are separate kustomizations (k8s/jobs/create-topic and
+# k8s/jobs/replay), so re-applying this folder never starts a replay by accident.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fidelity
+resources:
+  - namespace.yaml
+  - serviceaccounts.yaml
+  - deployment.yaml
+  - hpa.yaml
+
+# Account-specific values. Fill these in after the stacks deploy.
+configMapGenerator:
+  - name: fidelity-config
+    options:
+      disableNameSuffixHash: true   # the Jobs refer to it by this exact name
+    literals:
+      - AWS_REGION=us-east-1
+      # aws kafka get-bootstrap-brokers --cluster-arn <ClusterArn output> \
+      #   --query BootstrapBrokerStringSaslIam --output text
+      - MSK_BOOTSTRAP_SERVERS=REPLACE_ME
+      # Needed by the replay Job: its role can't list buckets to find the lake.
+      - LAKE_BUCKET=fidelity-lake-ACCOUNT_ID-us-east-1
+
+images:
+  - name: CONSUMER_IMAGE
+    newName: ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/fidelity/ticks-consumer   # ConsumerRepoUri output
+    newTag: v1

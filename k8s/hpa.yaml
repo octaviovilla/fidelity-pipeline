@@ -1,0 +1,30 @@
+# Scales ticks-consumer on CPU. metrics-server (an EKS add-on in
+# eks-stack.ts) supplies the numbers; without it `kubectl describe hpa`
+# shows <unknown>.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ticks-consumer
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ticks-consumer
+  minReplicas: 1
+  # The topic has 6 partitions, so a 7th pod would sit idle. 4 also fits on
+  # the node group's maximum of 2 t4g.small nodes.
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70   # % of each pod's CPU *request* (100m)
+  behavior:
+    # Each scale event makes Kafka rebalance partitions, which pauses
+    # consumption briefly, so scale down slowly.
+    scaleDown:
+      stabilizationWindowSeconds: 120
+    scaleUp:
+      stabilizationWindowSeconds: 0

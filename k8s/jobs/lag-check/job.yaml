@@ -1,0 +1,35 @@
+# Reports which pod owns which partition, and the lag on each, every 30 s for
+# 60 minutes. Start it just before the replay so the log shows lag climbing
+# from zero and then draining as the HPA adds pods:
+#   scripts/demo_deploy.sh lag                    # or: it starts with `replay`
+#   kubectl -n fidelity logs -f job/lag-check
+# Save the evidence before the Job is cleaned up (24 h after it finishes):
+#   mkdir -p docs/evidence
+#   kubectl -n fidelity logs job/lag-check > docs/evidence/lag-$(date +%F).log
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lag-check
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      serviceAccountName: lag-check
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: lag-check
+          image: CONSUMER_IMAGE     # same image as the consumer
+          command: ["python", "-u", "lag_check.py"]
+          args: ["--every", "30", "--for", "60"]
+          envFrom:
+            - configMapRef: { name: fidelity-config }
+          env:
+            - { name: MARKET_TICKS_TOPIC, value: market-ticks }
+            - { name: CONSUMER_GROUP,     value: ticks-processor }
+          resources:
+            requests: { cpu: 25m, memory: 64Mi }
+            limits:   { cpu: 100m, memory: 128Mi }

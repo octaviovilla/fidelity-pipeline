@@ -1,0 +1,67 @@
+# The Kafka consumer, in consumer group ticks-processor.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticks-consumer
+  labels: { app: ticks-consumer }
+spec:
+  # Starting size only. The HPA (hpa.yaml) owns the replica count after this.
+  replicas: 2
+  selector:
+    matchLabels: { app: ticks-consumer }
+  template:
+    metadata:
+      labels: { app: ticks-consumer }
+    spec:
+      serviceAccountName: ticks-consumer
+      # Time for consumer.py to finish its batch and leave the group on SIGTERM.
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001        # the user created in src/ticks_consumer/Dockerfile
+      # Spread pods across nodes when there's more than one, so the demo shows
+      # pods landing on the second node once the first is full.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: ticks-consumer }
+      containers:
+        - name: consumer
+          image: CONSUMER_IMAGE   # replaced by kustomization.yaml's images: section
+          ports:
+            - name: health
+              containerPort: 8080
+          envFrom:
+            - configMapRef: { name: fidelity-config }   # MSK_BOOTSTRAP_SERVERS, AWS_REGION
+          env:
+            # Used as the Kafka client_id, so the lag check shows pod names.
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - { name: MARKET_TICKS_TOPIC, value: market-ticks }
+            - { name: CONSUMER_GROUP,     value: ticks-processor }
+            - { name: TICKS_TABLE,        value: MarketTicksV2 }
+            # Extra CPU per record so the HPA visibly scales during the replay.
+            # Set to "0" for normal running.
+            - { name: SIMULATED_WORK_MS,  value: "2" }
+          # requests = what the scheduler reserves on a node for this pod.
+          #   The HPA's 70% target is measured against the CPU request.
+          # limits = the ceiling. Past the CPU limit the pod is throttled, not
+          #   killed; past the memory limit it is killed (OOMKilled).
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits:   { cpu: 250m, memory: 256Mi }
+          # Ready = joined the group and polling. Kept short so new pods take
+          # partitions quickly.
+          readinessProbe:
+            httpGet: { path: /, port: health }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          # Alive = polled within the last 2 minutes (STALE_AFTER_SEC). A
+          # consumer stuck for 3 failed checks in a row gets restarted.
+          livenessProbe:
+            httpGet: { path: /, port: health }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 3

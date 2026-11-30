@@ -1,0 +1,29 @@
+# Creates the market-ticks topic. Run once, before the consumer is useful:
+#   kubectl apply -k k8s/jobs/create-topic
+#   kubectl -n fidelity logs -f job/create-topic
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: create-topic
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600   # clean up an hour after it finishes
+  template:
+    spec:
+      serviceAccountName: kafka-admin
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: create-topic
+          image: CONSUMER_IMAGE     # same image as the consumer
+          command: ["python", "-u", "create_topic.py"]
+          envFrom:
+            - configMapRef: { name: fidelity-config }
+          env:
+            - { name: MARKET_TICKS_TOPIC, value: market-ticks }
+            - { name: PARTITIONS,         value: "6" }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 200m, memory: 128Mi }

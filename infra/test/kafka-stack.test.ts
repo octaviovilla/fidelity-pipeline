@@ -1,0 +1,196 @@
+import * as cdk from 'aws-cdk-lib/core';
+import { Template } from 'aws-cdk-lib/assertions';
+import {
+  FidelityKafkaStack,
+  KAFKA_AVAILABILITY_ZONES,
+  KAFKA_IAM_PORT,
+  MARKET_TICKS_TOPIC_NAME,
+  TICKS_CONSUMER_GROUP_NAME,
+} from '../lib/kafka-stack';
+
+// ---------------------------------------------------------------------------
+// Fake default VPC with one public subnet in each of 6 zones, like the real
+// default VPC in us-east-1. The shared makeApp() in fidelity-pipeline.test.ts
+// only has one zone, which can't show that the stack picks exactly the 3
+// zones in KAFKA_AVAILABILITY_ZONES.
+// ---------------------------------------------------------------------------
+
+const env = { account: '111122223333', region: 'us-east-1' };
+
+const ZONES = ['us-east-1a', 'us-east-1b', 'us-east-1c', 'us-east-1d', 'us-east-1e', 'us-east-1f'];
+const subnetIdFor = (az: string) => `subnet-${az.slice(-1)}`; // us-east-1a -> subnet-a
+
+function makeApp(): cdk.App {
+  return new cdk.App({
+    context: {
+      'aws:cdk:bundling-stacks': [],
+      'vpc-provider:account=111122223333:filter.isDefault=true:region=us-east-1:returnAsymmetricSubnets=true': {
+        // Must match the real VPC ID format (vpc- + 8 or 17 hex chars), or CDK's template validation warns (E1151).
+        vpcId: 'vpc-0123456789abcdef0',
+        vpcCidrBlock: '172.31.0.0/16',
+        availabilityZones: ZONES,
+        subnetGroups: [
+          {
+            type: 'Public',
+            name: 'Public',
+            subnets: ZONES.map((az, i) => ({
+              subnetId: subnetIdFor(az),
+              cidr: `172.31.${i * 16}.0/20`,
+              availabilityZone: az,
+              routeTableId: 'rtb-aaaa',
+            })),
+          },
+        ],
+      },
+    },
+  });
+}
+
+describe('FidelityKafkaStack', () => {
+  let stack: FidelityKafkaStack;
+  let template: Template;
+
+  beforeAll(() => {
+    stack = new FidelityKafkaStack(makeApp(), 'FidelityKafkaStack', { env });
+    template = Template.fromStack(stack);
+  });
+
+  // ---- cluster ------------------------------------------------------------
+
+  test('creates exactly one MSK Serverless cluster named fidelity-ticks', () => {
+    template.resourceCountIs('AWS::MSK::ServerlessCluster', 1);
+    template.hasResourceProperties('AWS::MSK::ServerlessCluster', {
+      ClusterName: 'fidelity-ticks',
+    });
+  });
+
+  test('IAM auth is turned on', () => {
+    template.hasResourceProperties('AWS::MSK::ServerlessCluster', {
+      ClientAuthentication: { Sasl: { Iam: { Enabled: true } } },
+    });
+  });
+
+  test('uses exactly one subnet in each of the 3 chosen zones, and none elsewhere', () => {
+    const cluster = Object.values(template.findResources('AWS::MSK::ServerlessCluster'))[0] as any;
+    const subnetIds: string[] = cluster.Properties.VpcConfigs[0].SubnetIds;
+
+    expect(KAFKA_AVAILABILITY_ZONES).toHaveLength(3);
+    expect([...subnetIds].sort()).toEqual(KAFKA_AVAILABILITY_ZONES.map(subnetIdFor).sort());
+  });
+
+  test('never uses us-east-1e, the zone MSK Serverless is believed not to support in this account', () => {
+    // us-east-1e maps to use1-az3 in this account (checked 2026-11-29).
+    expect(KAFKA_AVAILABILITY_ZONES).not.toContain('us-east-1e');
+  });
+
+  test('cluster is attached to the shared fidelity-kafka-clients security group', () => {
+    template.hasResourceProperties('AWS::EC2::SecurityGroup', {
+      GroupName: 'fidelity-kafka-clients',
+    });
+    const sgLogicalId = Object.keys(template.findResources('AWS::EC2::SecurityGroup'))[0];
+    template.hasResourceProperties('AWS::MSK::ServerlessCluster', {
+      VpcConfigs: [{ SecurityGroups: [{ 'Fn::GetAtt': [sgLogicalId, 'GroupId'] }] }],
+    });
+  });
+
+  test('security group lets in only Kafka IAM traffic (9098) from itself', () => {
+    const sg = Object.values(template.findResources('AWS::EC2::SecurityGroup'))[0] as any;
+    expect(sg.Properties.SecurityGroupIngress).toBeUndefined();
+
+    // A rule whose source is its own group is emitted as a separate resource.
+    const sgLogicalId = Object.keys(template.findResources('AWS::EC2::SecurityGroup'))[0];
+    const ingress = Object.values(template.findResources('AWS::EC2::SecurityGroupIngress')) as any[];
+    expect(ingress).toHaveLength(1);
+    expect(ingress[0].Properties).toMatchObject({
+      IpProtocol: 'tcp',
+      FromPort: KAFKA_IAM_PORT,
+      ToPort: KAFKA_IAM_PORT,
+      GroupId: { 'Fn::GetAtt': [sgLogicalId, 'GroupId'] },
+      SourceSecurityGroupId: { 'Fn::GetAtt': [sgLogicalId, 'GroupId'] },
+    });
+  });
+
+  test('cluster is not retained, so teardown actually deletes it (demo-window build)', () => {
+    const cluster = Object.values(template.findResources('AWS::MSK::ServerlessCluster'))[0] as any;
+    expect(cluster.DeletionPolicy).toBeUndefined();
+    expect(cluster.UpdateReplacePolicy).toBeUndefined();
+  });
+
+  test('exports the cluster ARN for the producer and consumer stacks', () => {
+    template.hasOutput('ClusterArn', {
+      Value: { 'Fn::GetAtt': ['TicksCluster', 'Arn'] },
+      Export: { Name: 'FidelityKafkaStack-ClusterArn' },
+    });
+  });
+
+  test('creates no IAM roles (policy statements are attached in Phases 2 and 3)', () => {
+    template.resourceCountIs('AWS::IAM::Role', 0);
+    template.resourceCountIs('AWS::IAM::Policy', 0);
+  });
+
+  // ---- reusable IAM policy statements -------------------------------------
+
+  // The statements aren't in this stack's template until another stack
+  // attaches them, so resolve them directly.
+  const resolveStatement = (s: any) => stack.resolve(s.toStatementJson());
+  // Compare actions as sorted lists, so the tests don't depend on the order CDK emits them in.
+  const actionsOf = (s: any): string[] => [].concat(resolveStatement(s).Action).sort();
+
+  test('producer statement can connect and write, but not read or touch consumer groups', () => {
+    const json = resolveStatement(stack.producerPolicyStatement);
+    expect(actionsOf(stack.producerPolicyStatement)).toEqual([
+      'kafka-cluster:Connect',
+      'kafka-cluster:DescribeTopic',
+      'kafka-cluster:WriteData',
+    ]);
+    expect(JSON.stringify(json)).not.toContain('/group/');
+  });
+
+  test('consumer statement can read and manage only the ticks-processor group', () => {
+    const json = resolveStatement(stack.consumerPolicyStatement);
+    expect(actionsOf(stack.consumerPolicyStatement)).toEqual([
+      'kafka-cluster:AlterGroup',
+      'kafka-cluster:Connect',
+      'kafka-cluster:DescribeGroup',
+      'kafka-cluster:DescribeTopic',
+      'kafka-cluster:ReadData',
+    ]);
+    expect(JSON.stringify(json)).not.toContain('WriteData');
+    expect(JSON.stringify(json)).toContain(`/group/${TICKS_CONSUMER_GROUP_NAME}`);
+  });
+
+  test('admin statement can create the topic, and nothing else', () => {
+    expect(actionsOf(stack.adminPolicyStatement)).toEqual([
+      'kafka-cluster:Connect',
+      'kafka-cluster:CreateTopic',
+      'kafka-cluster:DescribeTopic',
+    ]);
+    expect(JSON.stringify(resolveStatement(stack.adminPolicyStatement))).not.toContain('/group/');
+  });
+
+  test('monitor statement is read-only: describe topic and group, no read or write', () => {
+    expect(actionsOf(stack.monitorPolicyStatement)).toEqual([
+      'kafka-cluster:Connect',
+      'kafka-cluster:DescribeGroup',
+      'kafka-cluster:DescribeTopic',
+    ]);
+    expect(JSON.stringify(resolveStatement(stack.monitorPolicyStatement))).toContain(`/group/${TICKS_CONSUMER_GROUP_NAME}`);
+  });
+
+  test('topic and group ARNs are appended to the cluster ARN, not built by replacing cluster/', () => {
+    // The correct shape is <cluster ARN>/topic/<name>. An earlier draft
+    // replaced ":cluster/" with ":topic/", which produced an ARN that
+    // doesn't exist. After resolve, each ARN is an Fn::Join of the cluster
+    // ARN followed by the suffix.
+    for (const s of [stack.producerPolicyStatement, stack.consumerPolicyStatement,
+                     stack.adminPolicyStatement, stack.monitorPolicyStatement]) {
+      const resources: any[] = resolveStatement(s).Resource;
+      const topic = resources.find((r) => JSON.stringify(r).includes(`/topic/${MARKET_TICKS_TOPIC_NAME}`));
+      expect(topic).toEqual({
+        'Fn::Join': ['', [{ 'Fn::GetAtt': ['TicksCluster', 'Arn'] }, `/topic/${MARKET_TICKS_TOPIC_NAME}`]],
+      });
+      expect(JSON.stringify(resources)).not.toContain(':topic/');
+      expect(JSON.stringify(resources)).not.toContain(':group/');
+    }
+  });
+});

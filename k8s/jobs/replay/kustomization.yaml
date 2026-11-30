@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fidelity
+resources:
+  - job.yaml
+images:
+  - name: REPLAY_IMAGE
+    newName: ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/fidelity/ticks-replay   # ReplayRepoUri output
+    newTag: v1
