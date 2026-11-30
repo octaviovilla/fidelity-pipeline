@@ -7,7 +7,8 @@
 #
 # Usage, from the repo root:
 #   scripts/demo_deploy.sh            # build, push, apply consumer, create topic
-#   scripts/demo_deploy.sh replay     # also start the replay Job and watch the HPA
+#   scripts/demo_deploy.sh replay     # also start the lag check and replay, and watch the HPA
+#   scripts/demo_deploy.sh lag        # also start a lag check only (no replay)
 #
 # Needs: aws CLI (as exerciseuser), docker with buildx, kubectl.
 set -euo pipefail
@@ -48,7 +49,7 @@ echo "==> Filling in k8s settings"
 # Each kustomization is copied with real values filled in, swapped in only for
 # the kubectl apply, then restored. The committed files keep their placeholders,
 # so no account details end up in git.
-for dir in k8s k8s/jobs/create-topic k8s/jobs/replay; do
+for dir in k8s k8s/jobs/create-topic k8s/jobs/replay k8s/jobs/lag-check; do
   sed -e "s#ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/fidelity/ticks-consumer#${CONSUMER_REPO}#" \
       -e "s#ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/fidelity/ticks-replay#${REPLAY_REPO}#" \
       -e "s#newTag: v1#newTag: ${TAG}#" \
@@ -78,16 +79,26 @@ apply k8s/jobs/create-topic
 kubectl -n fidelity wait --for=condition=complete job/create-topic --timeout=5m
 kubectl -n fidelity logs job/create-topic
 
+start_lag_check() {
+  kubectl -n fidelity delete job lag-check --ignore-not-found
+  apply k8s/jobs/lag-check
+  echo "    Lag:   kubectl -n fidelity logs -f job/lag-check"
+}
+
 if [[ "${1:-}" == "replay" ]]; then
+  echo "==> Starting the lag check (every 30 s for 60 min)"
+  start_lag_check
   echo "==> Starting the replay"
   kubectl -n fidelity delete job replay --ignore-not-found
   apply k8s/jobs/replay
   echo "    Logs:  kubectl -n fidelity logs -f job/replay"
-  echo "    Lag:   see PLAN_KAFKA_EKS.md Phase 4"
   echo "==> Watching the HPA (Ctrl-C to stop)"
   kubectl -n fidelity get hpa ticks-consumer -w
+elif [[ "${1:-}" == "lag" ]]; then
+  echo "==> Starting the lag check"
+  start_lag_check
 else
-  echo "==> Done. Start the replay with: scripts/demo_deploy.sh replay"
+  echo "==> Done. Start the replay (with a lag check) with: scripts/demo_deploy.sh replay"
 fi
 
 rm -f k8s/kustomization.yaml.gen k8s/jobs/*/kustomization.yaml.gen

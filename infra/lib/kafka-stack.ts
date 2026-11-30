@@ -70,6 +70,9 @@ export class FidelityKafkaStack extends cdk.Stack {
   /** Attach to a role that creates the market-ticks topic (the create-topic Job's pod role, Phase 3). */
   public readonly adminPolicyStatement: iam.PolicyStatement;
 
+  /** Attach to a read-only role that reports ticks-processor's partition assignment and lag (the lag-check Job, Phase 4). */
+  public readonly monitorPolicyStatement: iam.PolicyStatement;
+
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
@@ -185,6 +188,15 @@ export class FidelityKafkaStack extends cdk.Stack {
       sid: 'KafkaCreateMarketTicksTopic',
       actions: ['kafka-cluster:Connect', 'kafka-cluster:CreateTopic', 'kafka-cluster:DescribeTopic'],
       resources: [this.cluster.attrArn, topicArn],
+    });
+
+    // Read-only: look up end offsets (DescribeTopic), and the group's members
+    // and committed offsets (DescribeGroup). It can't read messages, write,
+    // or join the group.
+    this.monitorPolicyStatement = new iam.PolicyStatement({
+      sid: 'KafkaDescribeTicksLag',
+      actions: ['kafka-cluster:Connect', 'kafka-cluster:DescribeTopic', 'kafka-cluster:DescribeGroup'],
+      resources: [this.cluster.attrArn, topicArn, groupArn],
     });
   }
 }

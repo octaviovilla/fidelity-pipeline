@@ -168,12 +168,22 @@ describe('FidelityKafkaStack', () => {
     expect(JSON.stringify(resolveStatement(stack.adminPolicyStatement))).not.toContain('/group/');
   });
 
+  test('monitor statement is read-only: describe topic and group, no read or write', () => {
+    expect(actionsOf(stack.monitorPolicyStatement)).toEqual([
+      'kafka-cluster:Connect',
+      'kafka-cluster:DescribeGroup',
+      'kafka-cluster:DescribeTopic',
+    ]);
+    expect(JSON.stringify(resolveStatement(stack.monitorPolicyStatement))).toContain(`/group/${TICKS_CONSUMER_GROUP_NAME}`);
+  });
+
   test('topic and group ARNs are appended to the cluster ARN, not built by replacing cluster/', () => {
     // The correct shape is <cluster ARN>/topic/<name>. An earlier draft
     // replaced ":cluster/" with ":topic/", which produced an ARN that
     // doesn't exist. After resolve, each ARN is an Fn::Join of the cluster
     // ARN followed by the suffix.
-    for (const s of [stack.producerPolicyStatement, stack.consumerPolicyStatement, stack.adminPolicyStatement]) {
+    for (const s of [stack.producerPolicyStatement, stack.consumerPolicyStatement,
+                     stack.adminPolicyStatement, stack.monitorPolicyStatement]) {
       const resources: any[] = resolveStatement(s).Resource;
       const topic = resources.find((r) => JSON.stringify(r).includes(`/topic/${MARKET_TICKS_TOPIC_NAME}`));
       expect(topic).toEqual({

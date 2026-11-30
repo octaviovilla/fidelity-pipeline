@@ -48,15 +48,17 @@ export class FidelityAppStage extends cdk.Stage {
     this.dashboardStack = new FidelityDashboardStack(this, 'FidelityDashboardStack', {
       stackName: 'FidelityDashboardStack',
     });
-    // Kafka + EKS extension (PLAN_KAFKA_EKS.md), demo-window only: deployed
-    // for this week's build/demo, then removed with `cdk destroy`. Merging
-    // this to main makes CodePipeline create the MSK Serverless cluster,
-    // and billing starts when it does.
+    // Kafka + EKS extension (PLAN_KAFKA_EKS.md), single-sitting demo only.
+    // Merging this to main makes CodePipeline create both clusters, and
+    // together they bill ~$0.88/hour (~$21/day) from that moment, mostly
+    // MSK Serverless's hourly cluster fee. Tear down the same day:
+    // remove both stacks from this file and merge, then
+    // `aws cloudformation delete-stack` EKS first, then Kafka (PLAN §7 Phase 6).
     this.kafkaStack = new FidelityKafkaStack(this, 'FidelityKafkaStack', {
       stackName: 'FidelityKafkaStack',
     });
-    // Also demo-window only. The EKS control plane bills ~$0.10/hour from the
-    // moment this merges. Tear down EKS before Kafka (it depends on Kafka).
+    // Depends on the Kafka stack (security group rule, IAM statements), so it
+    // must be deleted before Kafka.
     this.eksStack = new FidelityEksStack(this, 'FidelityEksStack', {
       stackName: 'FidelityEksStack',
       kafka: this.kafkaStack,

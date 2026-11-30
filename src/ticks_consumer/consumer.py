@@ -96,6 +96,8 @@ def main():
     consumer = KafkaConsumer(
         TOPIC,
         **kafka_auth_kwargs(),
+        # The pod name, so lag_check.py can show which pod owns which partitions.
+        client_id=os.environ.get("POD_NAME", "ticks-consumer"),
         group_id=GROUP_ID,
         enable_auto_commit=False,          # commit only after DynamoDB writes succeed
         auto_offset_reset="earliest",      # a new group starts from the beginning of the topic

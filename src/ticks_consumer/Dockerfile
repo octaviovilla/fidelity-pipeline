@@ -10,8 +10,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-# create_topic.py is in the same image; the create-topic Job overrides the command.
-COPY msk_auth.py validation.py consumer.py create_topic.py ./
+# create_topic.py and lag_check.py share this image; their Jobs override the command.
+COPY msk_auth.py validation.py consumer.py create_topic.py lag_check.py ./
 
 RUN useradd --create-home --uid 10001 consumer
 USER consumer

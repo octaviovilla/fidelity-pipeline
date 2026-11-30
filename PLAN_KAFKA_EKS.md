@@ -1,7 +1,7 @@
 # Kafka + EKS Extension Plan
 
 > **Project:** fidelity-pipeline · **Region:** `us-east-1` · **Drafted:** November 29, 2026
-> **Decisions:** Amazon MSK Serverless for Kafka · Amazon EKS with a **managed node group** for the consumer (§6, confirmed 2026-11-29) · **demo-window cluster** — stood up to build and demo this week, then torn down; the original Fargate→DynamoDB streaming pipeline keeps running as the long-term/default path (confirmed 2026-11-29, closes Q4) · **`kubectl apply -k` (kustomize)** for deploying the consumer manifests, no Helm (confirmed 2026-11-29, closes Q2) · same CDK/TypeScript + CodePipeline conventions as the rest of the repo
+> **Decisions:** Amazon MSK Serverless for Kafka · Amazon EKS with a **managed node group** for the consumer (§6, confirmed 2026-11-29) · **single-sitting demo** — both stacks are deployed, demoed and torn down on the same day, because together they cost ~$0.88/hour while running (§9, revised 2026-11-29); the original Fargate→DynamoDB streaming pipeline keeps running as the long-term/default path · **`kubectl apply -k` (kustomize)** for deploying the consumer manifests, no Helm (confirmed 2026-11-29, closes Q2) · same CDK/TypeScript + CodePipeline conventions as the rest of the repo
 > **Status (2026-11-29, evening):** Phase 1, 1b and 3 code written: Kafka stack, EKS stack, consumer, Kubernetes manifests, replay harness. Kafka stack synth passes and its 13 Jest tests pass; consumer validation's 31 pytest tests pass. Nothing is deployed; nothing in AWS has changed. See §13 for the build log.
 
 ---
@@ -87,7 +87,7 @@ The Kubernetes workload itself (`k8s/*.yaml`) is **not** CDK — it's applied wi
 | **Managed node group, 1× `t3.small` or `t4g.small`, min 1 / max 2** | Closer to a "real" K8s cluster — requests/limits actually compete for node capacity, HPA scaling is more visible/demoable | You own node patching/AMI updates; slightly more to explain | Node EC2 cost (~$15/mo for a t4g.small) + EKS control plane ($73/mo flat) |
 | **Both** (Fargate profile for system pods, node group for the consumer) | Most realistic | Most moving parts | Sum of both |
 
-**EKS control plane is a flat ~$73/month regardless of compute model** — this is the dominant cost of this whole extension (see §9). Given the stated goal is a portfolio piece demonstrating "CPU requests, limits, and scaling," I'd recommend the **managed node group** option: it's the one where requests/limits and HPA scaling are genuinely visible in `kubectl top nodes` / `describe hpa`, which matters more for an interview walkthrough than cost savings. Flagging this as **Open Question Q1** for your confirmation before Phase 3.
+**EKS control plane is a flat ~$73/month regardless of compute model.** (Revised: it's not the dominant cost after all. MSK Serverless's hourly cluster fee is about 7× larger, see §9.) Given the stated goal is a portfolio piece demonstrating "CPU requests, limits, and scaling," I'd recommend the **managed node group** option: it's the one where requests/limits and HPA scaling are genuinely visible in `kubectl top nodes` / `describe hpa`, which matters more for an interview walkthrough than cost savings. Flagging this as **Open Question Q1** for your confirmation before Phase 3.
 
 > **Decided 2026-11-29:** managed node group, as recommended above.
 
@@ -181,7 +181,7 @@ This phase has no new infrastructure — it's the verification/demo step that ma
 
 ### Phase 6 — Cutover and retirement (optional, mirrors the EC2→Fargate pattern)
 
-**Decided 2026-11-29: this extension is a demo-window build, not a permanent cutover.** The original Fargate→DynamoDB streaming pipeline (producer writing directly to `MarketTicksV2`, as it does today) stays the long-term, always-on path. Kafka + EKS are built, demoed (Phases 1–4, and Phase 5 if time allows), and then **torn down this week** — this phase is now the teardown procedure, not an optional cutover.
+**Decided 2026-11-29: this extension is a demo build, not a permanent cutover.** The original Fargate→DynamoDB streaming pipeline (producer writing directly to `MarketTicksV2`, as it does today) stays the long-term, always-on path. Kafka + EKS are deployed, demoed (Phases 1–4) and **torn down the same day** (revised from "this week" once MSK Serverless's hourly cluster charge was found, §9). This phase is the teardown procedure, not an optional cutover. If something breaks mid-demo, tear down and come back another day rather than leaving the clusters running overnight.
 
 1. **Do not** stop the producer's direct-to-DynamoDB write path — it was never paused during the build (Phase 2 is dual-write, additive only) and remains the pipeline's only path going forward.
 2. Capture evidence before tearing anything down: the Phase 4 partition-distribution and lag drain/rise output, `kubectl describe hpa` scaling events, and a screenshot or log excerpt of the consumer group in action. This is what the portfolio artifact actually needs — the running cluster itself is not the deliverable, the *evidence that it worked* is.
@@ -192,7 +192,7 @@ This phase has no new infrastructure — it's the verification/demo step that ma
 
 ## 8. CI/CD pipeline shape (extends PLAN.md §9)
 
-> **Scope note (2026-11-29):** since this is a demo-window build (§7 Phase 6), full CI/CD integration (this section, and Phase 5) is optional/stretch — nice to show if time allows, but not required before the teardown. Phases 1–4 are the priority: get Kafka + EKS running, replay last week's data, prove partitions/consumer-groups/lag, capture the evidence, then tear down.
+> **Scope note (2026-11-29):** since this is a single-sitting demo (§7 Phase 6), full CI/CD integration (this section, and Phase 5) is out of scope. Phases 1–4 are the priority: get Kafka + EKS running, replay last week's data, prove partitions/consumer-groups/lag, capture the evidence, then tear down.
 
 **Deploy tooling (decided 2026-11-29): plain `kubectl apply -k k8s/` via kustomize, no Helm** — simplest option, nothing extra to learn/debug for a one-week, tear-down-after build.
 
@@ -206,24 +206,32 @@ Source (main) ──▶ Synth/Test (CodeBuild) ──▶ UpdatePipeline ──�
                                                                                  cluster auth via EKS access entries)   ← kustomize, no Helm chart
 ```
 
-## 9. Cost (rough, us-east-1, demo-scale, 24/7 unless noted)
+## 9. Cost (rough, us-east-1, revised 2026-11-29)
 
-| Item | Cost |
-|---|---|
-| EKS control plane | $73/month flat |
-| EKS compute (managed node group, 1× t4g.small) | ~$15/month (or ~$3/month if scaled to 0 outside market hours, matching the existing `market-stream` cost-saving note in PLAN.md §17.4) |
-| MSK Serverless | Pay-per-use: ~$0.75/partition-hour-equivalent pricing model is actually $0 cluster fee + throughput charges; at demo-scale (30 symbols, market hours only) expect low single-digit $/month, but confirm current MSK Serverless pricing before deploying — this is the line item most likely to have moved since last checked |
-| Data transfer (producer → MSK → consumer, same AZ if placed carefully) | Near-zero if producer, brokers, and consumer share AZ placement; non-trivial if not |
-| **Total incremental** | **Roughly $90–100/month**, dominated by the EKS control plane fee, if left running continuously. Scaling the node group and MSK to near-zero outside market hours is the main lever if this needs to be cheaper to leave running between interview prep sessions. |
+**Correction:** the first draft of this section said MSK Serverless had no cluster fee and would cost a few dollars a month. That was wrong. It charges an hourly fee per cluster whether or not any data flows, and that fee is the largest cost here. The MSK figure below comes from a third-party pricing guide, not AWS's pricing page; **check https://aws.amazon.com/msk/pricing/ before merging.**
 
-This is materially more expensive than the rest of the repo (which is almost entirely serverless/pay-per-request). The EKS cluster is spun up for a demo window and torn down afterward (Phase 6 step 3), not left running 24/7 — decided, see Q4. MSK Serverless also bills by the hour while idle, so the same applies to `FidelityKafkaStack`.
+| Item | Per hour | Per day | Per week | Per month |
+|---|---|---|---|---|
+| MSK Serverless cluster (~$0.75/cluster-hour) | $0.75 | $18.00 | $126 | ~$540 |
+| MSK partitions (6 × ~$0.0015/partition-hour) | $0.01 | $0.22 | $1.50 | ~$6.50 |
+| EKS control plane | $0.10 | $2.40 | $16.80 | ~$73 |
+| 1 × t4g.small node | ~$0.02 | ~$0.40 | ~$2.80 | ~$12 |
+| **Total, while running** | **~$0.88** | **~$21** | **~$148** | **~$630** |
+
+Plus small usage charges: MSK data in/out per GB (the ~1M-row replay is well under 1 GB), ECR image storage, and DynamoDB writes from the consumer.
+
+**What a single-sitting demo costs:** merge → CodePipeline deploy → `scripts/demo_deploy.sh replay` → ~35–45 min for the replay to drain → capture evidence → teardown is roughly 3–4 hours of runtime, so **about $3–4**. The clusters are billed from the moment CodePipeline creates them until `delete-stack` finishes, so start the teardown as soon as the evidence is saved.
+
+**Biggest risk:** forgetting to tear down. A missed teardown costs ~$21/day. Confirm both clusters are gone at the end of the sitting (`aws eks list-clusters`, `aws kafka list-clusters-v2`). For a safety net, an AWS Budgets alert at ~$10 for the month emails you if they're left running.
+
+This is far more expensive per hour than the rest of the repo, which is almost entirely serverless and pay-per-request. That's the reason for the same-day teardown (Q4).
 
 ## 10. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
 | MSK IAM auth + Python client setup is fiddly (SASL/IAM signer library version drift) | Prototype the producer's Kafka publish call locally against the real MSK Serverless endpoint before wiring it into the CDK pipeline; don't debug IAM auth for the first time inside CodeBuild |
-| EKS cluster costs accumulate silently if left running | Document teardown command prominently in the new stack's section of README.md; consider an EventBridge-scheduled scale-to-zero like the existing Fargate cost-saving note |
+| Clusters left running after the demo (~$21/day, mostly MSK's hourly cluster fee) | Same-day teardown (Phase 6 step 3); confirm with `aws eks list-clusters` and `aws kafka list-clusters-v2`; an AWS Budgets alert as a backstop |
 | Dual-write period (Phase 2) causes confusion about which path is authoritative | Keep it time-boxed and documented; Phase 6 §3 explicitly decides the end state |
 | IRSA / `aws-auth` misconfiguration locks CodeBuild out of `kubectl apply` | Add the CodeBuild role to EKS access entries in the same stack/PR that creates the cluster, mirroring the Lake Formation admin lesson already learned in this repo (add the deploy role as admin *before* any grants depend on it) |
 | Consumer crashes on an unexpected Alpaca schema change | This is precisely what Phase 3 step 2's validation layer and dead-letter path are for — treat a DLQ record, not a pod crash, as the correct failure mode |
@@ -234,7 +242,7 @@ This is materially more expensive than the rest of the repo (which is almost ent
 1. ~~**EKS compute model (§6):** managed node group (recommended) vs. Fargate profile vs. both?~~ **Decided: managed node group.**
 2. ~~**Deploy tooling (§8):** plain `kubectl apply -k` (kustomize) or Helm chart?~~ **Decided: kustomize, no Helm.**
 3. ~~**End state after cutover (§7 Phase 6):** keep Kafka+DynamoDB dual-write permanently as a demo-compare feature, or fully retire the direct-write path?~~ **Decided: neither — no cutover at all. The direct-write path stays the only live path; Kafka+EKS never becomes primary.**
-4. ~~**Always-on vs. demo-window EKS (§9):** leave the cluster running continuously (~$90–100/mo) or stand it up/tear it down around interview prep?~~ **Decided: demo-window. Build and demo this week, then tear down both stacks (Phase 6 step 3).**
+4. ~~**Always-on vs. demo-window (§9):** leave the clusters running or stand them up only for the demo?~~ **Decided: demo only, revised 2026-11-29 to a single sitting with same-day teardown, since running both costs ~$21/day (§9).**
 
 ## 12. Milestones
 
@@ -246,10 +254,10 @@ This is materially more expensive than the rest of the repo (which is almost ent
 | M4 | Phase 4: partition/lag demonstration captured and documented | 1 session |
 | M5 | Phase 5: CI/CD wired end to end | 1–2 sessions |
 | M6 | Phase 6 (optional): cutover | 1 session |
-| M6b | **Teardown this week** — once Phase 4 evidence is captured, remove both stacks from `stage.ts`, merge, then `aws cloudformation delete-stack` (EKS first) | <1 session |
+| M6b | **Teardown, same day as the demo** — once Phase 4 evidence is captured, remove both stacks from `stage.ts`, merge, then `aws cloudformation delete-stack` (EKS first) | <1 hour |
 | M1b | Phase 1b: replay harness (`scripts/replay_market_ticks.py`), written alongside M2, first run once M3 lands | <1 session |
 
-> **Recommended order (updated 2026-11-29):** 1 and 1b code (done) → 2 → 3, merging Phase 1 just before Phase 3 so the cluster isn't idle → create-topic Job → 1b first run (as a Job) → 4 → **teardown (M6b)**, with Phase 5 (CI/CD) only if time allows before teardown. Phase 4 is where the Kafka-specific concepts (partitions, consumer groups, lag) become concretely demonstrable and evidence gets captured — that evidence, not the live cluster, is what outlives this week.
+> **Recommended order (updated 2026-11-29):** all code (done) → one sitting: merge → `scripts/demo_deploy.sh replay` (consumer, create-topic Job, lag check, replay) → 4 (capture evidence) → **teardown (M6b)** the same day. Phase 2 (live producer to Kafka) and Phase 5 (CI/CD) are optional and not needed for the demo. Phase 4 is where the Kafka-specific concepts (partitions, consumer groups, lag) become concretely demonstrable — that evidence, not the live cluster, is what outlives the sitting.
 
 ## 13. Build log (2026-11-29)
 

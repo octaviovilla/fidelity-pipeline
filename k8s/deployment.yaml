@@ -36,6 +36,9 @@ spec:
           envFrom:
             - configMapRef: { name: fidelity-config }   # MSK_BOOTSTRAP_SERVERS, AWS_REGION
           env:
+            # Used as the Kafka client_id, so the lag check shows pod names.
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
             - { name: MARKET_TICKS_TOPIC, value: market-ticks }
             - { name: CONSUMER_GROUP,     value: ticks-processor }
             - { name: TICKS_TABLE,        value: MarketTicksV2 }

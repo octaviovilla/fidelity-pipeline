@@ -19,6 +19,7 @@ export const K8S_NAMESPACE = 'fidelity';
 export const CONSUMER_SERVICE_ACCOUNT = 'ticks-consumer';
 export const REPLAY_SERVICE_ACCOUNT = 'ticks-replay';
 export const KAFKA_ADMIN_SERVICE_ACCOUNT = 'kafka-admin';
+export const LAG_CHECK_SERVICE_ACCOUNT = 'lag-check';
 
 export interface FidelityEksStackProps extends cdk.StackProps {
   /** Supplies the Kafka security group and the producer/consumer/admin IAM statements. */
@@ -211,10 +212,17 @@ export class FidelityEksStack extends cdk.Stack {
     allowTagSession(adminRole);
     adminRole.addToPolicy(kafka.adminPolicyStatement);
 
+    // Lag-check Job: read-only view of the topic and the ticks-processor group.
+    const lagRole = podRole('LagCheckPodRole', 'TicksLagCheckPodRole',
+      'One-off Job: report ticks-processor partition assignment and lag (read-only)');
+    allowTagSession(lagRole);
+    lagRole.addToPolicy(kafka.monitorPolicyStatement);
+
     for (const [id, role, serviceAccount] of [
       ['ConsumerIdentity', consumerRole, CONSUMER_SERVICE_ACCOUNT],
       ['ReplayIdentity', replayRole, REPLAY_SERVICE_ACCOUNT],
       ['KafkaAdminIdentity', adminRole, KAFKA_ADMIN_SERVICE_ACCOUNT],
+      ['LagCheckIdentity', lagRole, LAG_CHECK_SERVICE_ACCOUNT],
     ] as const) {
       const assoc = new eks.CfnPodIdentityAssociation(this, id, {
         clusterName: this.cluster.ref,
