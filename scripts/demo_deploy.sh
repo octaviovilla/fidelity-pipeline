@@ -31,6 +31,7 @@ EKS_CLUSTER=$(out FidelityEksStack ClusterName)
 BOOTSTRAP=$(aws kafka get-bootstrap-brokers --region "$REGION" --cluster-arn "$CLUSTER_ARN" \
   --query BootstrapBrokerStringSaslIam --output text)
 LAKE_BUCKET="fidelity-lake-${ACCOUNT_ID}-${REGION}"
+STREAM_BUCKET="fidelity-ticks-stream-${ACCOUNT_ID}-${REGION}"
 
 for v in CLUSTER_ARN CONSUMER_REPO REPLAY_REPO EKS_CLUSTER BOOTSTRAP; do
   if [[ -z "${!v}" || "${!v}" == "None" ]]; then
@@ -55,6 +56,7 @@ for dir in k8s k8s/jobs/create-topic k8s/jobs/replay k8s/jobs/lag-check; do
       -e "s#newTag: v1#newTag: ${TAG}#" \
       -e "s#MSK_BOOTSTRAP_SERVERS=REPLACE_ME#MSK_BOOTSTRAP_SERVERS=${BOOTSTRAP}#" \
       -e "s#LAKE_BUCKET=fidelity-lake-ACCOUNT_ID-us-east-1#LAKE_BUCKET=${LAKE_BUCKET}#" \
+      -e "s#STREAM_BUCKET=fidelity-ticks-stream-ACCOUNT_ID-us-east-1#STREAM_BUCKET=${STREAM_BUCKET}#" \
       "$dir/kustomization.yaml" > "$dir/kustomization.yaml.gen"
 done
 

@@ -8,6 +8,11 @@ Fixes vs. the original server version (2026-11-15):
   4. Keys come from Secrets Manager (fidelity-pipeline/alpaca), with the old
      environment variables as a fallback.
   5. On SIGTERM/SIGINT (systemctl stop/restart, ECS stop) the buffer is flushed.
+  6. Phase 2 (PLAN_KAFKA_EKS.md): if MSK_BOOTSTRAP_SERVERS is set, each flushed
+     batch is also published to the market-ticks Kafka topic. Best effort:
+     DynamoDB stays the source of truth, and a Kafka outage (or no cluster at
+     all) never blocks, drops or delays the DynamoDB writes. Kafka publish
+     failures are counted and logged, not retried.
 """
 import json
 import logging
@@ -36,6 +41,9 @@ TABLE_NAME = os.environ.get("TICKS_TABLE", "MarketTicksV2")
 LEGACY_TABLE_NAME = os.environ.get("LEGACY_TICKS_TABLE", "MarketTicks")
 TTL_DAYS = int(os.environ.get("TICKS_TTL_DAYS", "90"))
 SECRET_ID = os.environ.get("ALPACA_SECRET_ID", "fidelity-pipeline/alpaca")
+# Phase 2: empty = Kafka disabled (the stream behaves exactly as before).
+MSK_BOOTSTRAP_SERVERS = os.environ.get("MSK_BOOTSTRAP_SERVERS", "").strip()
+KAFKA_RETRY_SEC = 60          # after a failed connect, wait this long before trying again
 
 BUFFER_MAX_SIZE = 25          # flush early once this many ticks are waiting
 FLUSH_INTERVAL_SEC = 2.0      # flush at least this often
@@ -65,6 +73,85 @@ def load_credentials():
         return os.environ["ALPACA_API_KEY"], os.environ["ALPACA_SECRET_KEY"]
 
 
+# ---------------------------------------------------------------- kafka (Phase 2)
+class KafkaSidecar:
+    """Best-effort publisher for flushed ticks. Never raises into the stream.
+
+    - Disabled entirely when MSK_BOOTSTRAP_SERVERS is empty.
+    - Connects lazily on first use, and after a failed connect waits
+      KAFKA_RETRY_SEC before trying again, so a missing cluster costs one
+      attempt a minute, not one per flush (kafka.t3.small brokers only accept
+      ~1 new IAM connection per second each).
+    - send() is asynchronous; delivery failures are counted in a callback.
+    """
+
+    def __init__(self, bootstrap: str):
+        self.bootstrap = bootstrap
+        self.enabled = bool(bootstrap)
+        self.producer = None
+        self.next_attempt = 0.0
+        self.sent = 0
+        self.failed = 0
+
+    def _connect(self):
+        if self.producer is not None or time.time() < self.next_attempt:
+            return self.producer
+        try:
+            from kafka_publisher import make_producer
+            # max_block_ms: send() waits at most 2 s for metadata or buffer
+            # space (kafka-python's default is 60 s), so a Kafka problem can
+            # never stall the flush thread that writes DynamoDB.
+            self.producer = make_producer(self.bootstrap, max_block_ms=2000)
+            log.info("Kafka publishing enabled (%s)", self.bootstrap.split(",")[0])
+        except Exception as e:  # noqa: BLE001
+            self.next_attempt = time.time() + KAFKA_RETRY_SEC
+            log.warning("Kafka unavailable (%s); DynamoDB writes unaffected, retrying in %ds",
+                        type(e).__name__, KAFKA_RETRY_SEC)
+        return self.producer
+
+    def publish(self, items):
+        if not self.enabled or not items:
+            return
+        producer = self._connect()
+        if producer is None:
+            return
+        from kafka_publisher import TOPIC_NAME, publish_tick
+
+        def on_failed(_tick, exc):
+            self.failed += 1
+            if self.failed % 100 == 1:
+                log.warning("Kafka delivery failed (%d so far): %s", self.failed, exc)
+
+        try:
+            for item in items:
+                tick = {k: v for k, v in item.items() if k != "ttl"}
+                publish_tick(producer, TOPIC_NAME, tick, _json_dumps, on_failed=on_failed)
+            self.sent += len(items)
+        except Exception as e:  # noqa: BLE001 - e.g. buffer full; drop this batch from Kafka only
+            self.failed += len(items)
+            log.warning("Kafka publish skipped for %d ticks (%s)", len(items), type(e).__name__)
+
+    def close(self):
+        if self.producer is not None:
+            try:
+                self.producer.flush(timeout=10)
+                self.producer.close(timeout=5)
+            except Exception:  # noqa: BLE001
+                pass
+            log.info("Kafka: %d ticks sent, %d failed", self.sent, self.failed)
+
+
+def _json_dumps(tick):
+    def default(o):
+        if isinstance(o, Decimal):
+            return float(o)
+        raise TypeError(f"not JSON serializable: {type(o)}")
+    return json.dumps(tick, default=default)
+
+
+kafka = KafkaSidecar(MSK_BOOTSTRAP_SERVERS)
+
+
 # ---------------------------------------------------------------- buffering
 _buffer = []
 _lock = threading.Lock()
@@ -89,6 +176,10 @@ def flush_buffer():
                 for item in items:
                     batch.put_item(Item={k: item[k] for k in ("symbol", "timestamp", "price", "size")})
         log.info("Flushed %d ticks to DynamoDB", len(items))
+        # Only after DynamoDB succeeds, so Kafka never gets ticks DynamoDB lost.
+        # A failed DynamoDB write re-queues the batch and it's published when
+        # it finally lands.
+        kafka.publish(items)
     except Exception as e:  # noqa: BLE001
         with _lock:
             _buffer[:0] = items                      # retry these first next time
@@ -105,6 +196,7 @@ def flusher_thread():
         _wake.clear()
         flush_buffer()
     flush_buffer()  # final flush on shutdown
+    kafka.close()
 
 
 async def handle_trade(data):

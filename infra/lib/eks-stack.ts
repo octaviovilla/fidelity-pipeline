@@ -173,18 +173,35 @@ export class FidelityEksStack extends cdk.Stack {
         principals: [new iam.ServicePrincipal('pods.eks.amazonaws.com')],
       }));
 
-    const ticksTableArn = `arn:aws:dynamodb:${this.region}:${this.account}:table/MarketTicksV2`;
     const lakeBucketArn = `arn:aws:s3:::fidelity-lake-${this.account}-${this.region}`;
+    // FidelityStreamStorageStack (stays deployed). Referenced by name, not by
+    // construct, so this demo stack never creates a CloudFormation export
+    // dependency on it.
+    const streamBucketArn = `arn:aws:s3:::fidelity-ticks-stream-${this.account}-${this.region}`;
+    const tableArn = (name: string) => `arn:aws:dynamodb:${this.region}:${this.account}:table/${name}`;
 
-    // Consumer: read market-ticks as group ticks-processor, write MarketTicksV2.
+    // Consumer: read market-ticks as group ticks-processor; write raw ticks
+    // and rejects to the stream bucket, newest price per symbol to
+    // LatestPrices, rejects to TicksDeadLetter. No MarketTicksV2 access: the
+    // live stream already writes it, so writing it here duplicated trades.
     const consumerRole = podRole('ConsumerPodRole', 'TicksConsumerPodRole',
-      'EKS ticks consumer: read market-ticks, write MarketTicksV2');
+      'EKS ticks consumer: read market-ticks, write the stream bucket, LatestPrices and TicksDeadLetter');
     allowTagSession(consumerRole);
     consumerRole.addToPolicy(kafka.consumerPolicyStatement);
     consumerRole.addToPolicy(new iam.PolicyStatement({
-      sid: 'WriteTicks',
+      sid: 'WriteStreamBucket',
+      actions: ['s3:PutObject'],
+      resources: [`${streamBucketArn}/raw/ticks/*`, `${streamBucketArn}/rejected/*`],
+    }));
+    consumerRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'WriteLatestPrices',
+      actions: ['dynamodb:PutItem'],   // conditional put; no read needed
+      resources: [tableArn('LatestPrices')],
+    }));
+    consumerRole.addToPolicy(new iam.PolicyStatement({
+      sid: 'WriteDeadLetter',
       actions: ['dynamodb:PutItem', 'dynamodb:BatchWriteItem'],
-      resources: [ticksTableArn],
+      resources: [tableArn('TicksDeadLetter')],
     }));
 
     // Replay Job: read last week's ticks from the lake, publish to market-ticks.

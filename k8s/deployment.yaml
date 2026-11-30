@@ -14,8 +14,8 @@ spec:
       labels: { app: ticks-consumer }
     spec:
       serviceAccountName: ticks-consumer
-      # Time for consumer.py to finish its batch and leave the group on SIGTERM.
-      terminationGracePeriodSeconds: 30
+      # Time for consumer.py to flush its buffer to S3 and leave the group on SIGTERM.
+      terminationGracePeriodSeconds: 60
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001        # the user created in src/ticks_consumer/Dockerfile
@@ -34,14 +34,21 @@ spec:
             - name: health
               containerPort: 8080
           envFrom:
-            - configMapRef: { name: fidelity-config }   # MSK_BOOTSTRAP_SERVERS, AWS_REGION
+            - configMapRef: { name: fidelity-config }   # MSK_BOOTSTRAP_SERVERS, AWS_REGION, STREAM_BUCKET
           env:
             # Used as the Kafka client_id, so the lag check shows pod names.
             - name: POD_NAME
               valueFrom: { fieldRef: { fieldPath: metadata.name } }
             - { name: MARKET_TICKS_TOPIC, value: market-ticks }
             - { name: CONSUMER_GROUP,     value: ticks-processor }
-            - { name: TICKS_TABLE,        value: MarketTicksV2 }
+            # Writes: raw ticks to S3, newest price per symbol to LatestPrices,
+            # rejects to TicksDeadLetter. Not MarketTicksV2 (the stream writes it).
+            - { name: LATEST_PRICES_TABLE, value: LatestPrices }
+            - { name: DLQ_TABLE,           value: TicksDeadLetter }
+            # One S3 file every 5 minutes, or sooner once 20,000 records are
+            # buffered, which also caps memory (~20 MB) during replays.
+            - { name: FLUSH_INTERVAL_SEC,  value: "300" }
+            - { name: FLUSH_MAX_RECORDS,   value: "20000" }
             # Extra CPU per record so the HPA visibly scales during the replay.
             # Set to "0" for normal running.
             - { name: SIMULATED_WORK_MS,  value: "2" }
@@ -50,8 +57,8 @@ spec:
           # limits = the ceiling. Past the CPU limit the pod is throttled, not
           #   killed; past the memory limit it is killed (OOMKilled).
           resources:
-            requests: { cpu: 100m, memory: 128Mi }
-            limits:   { cpu: 250m, memory: 256Mi }
+            requests: { cpu: 100m, memory: 192Mi }
+            limits:   { cpu: 250m, memory: 384Mi }
           # Ready = joined the group and polling. Kept short so new pods take
           # partitions quickly.
           readinessProbe:

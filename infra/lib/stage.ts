@@ -8,6 +8,7 @@ import { FidelityLakeStack } from './lake-stack';
 import { FidelityDashboardStack } from './dashboard-stack';
 import { FidelityKafkaStack } from './kafka-stack';
 import { FidelityEksStack } from './eks-stack';
+import { FidelityStreamStorageStack } from './stream-storage-stack';
 
 /**
  * The application stacks, grouped so CDK Pipelines can deploy them together.
@@ -26,6 +27,7 @@ export class FidelityAppStage extends cdk.Stage {
   public readonly dashboardStack: FidelityDashboardStack;
   public readonly kafkaStack: FidelityKafkaStack;
   public readonly eksStack: FidelityEksStack;
+  public readonly streamStorageStack: FidelityStreamStorageStack;
 
   constructor(scope: Construct, id: string, props?: cdk.StageProps) {
     super(scope, id, props);
@@ -39,8 +41,25 @@ export class FidelityAppStage extends cdk.Stage {
     this.ingestStack = new FidelityIngestStack(this, 'FidelityIngestStack', {
       stackName: 'FidelityIngestStack',
     });
+    // Kafka + EKS extension (PLAN_KAFKA_EKS.md). MSK Provisioned (3 x
+    // kafka.t3.small) since 2026-11-29; bills by the hour until deleted.
+    // To remove: first turn Phase 2 off (below), then delete EKS, then Kafka
+    // (PLAN section 7, Phase 6).
+    this.kafkaStack = new FidelityKafkaStack(this, 'FidelityKafkaStack', {
+      stackName: 'FidelityKafkaStack',
+    });
+
+    // Phase 2: the live stream also publishes to market-ticks, but only when
+    // the cluster's IAM bootstrap string is set in cdk.json context as
+    // `mskBootstrapServers`. While it's empty, FidelityStreamStack has no
+    // reference to the Kafka stack at all, so the always-on stream never
+    // depends on demo infrastructure by accident. To turn Phase 2 off, empty
+    // it and merge BEFORE deleting the Kafka stack (otherwise CloudFormation
+    // refuses to delete exports the stream stack is still using).
+    const mskBootstrapServers = String(this.node.tryGetContext('mskBootstrapServers') ?? '').trim();
     this.streamStack = new FidelityStreamStack(this, 'FidelityStreamStack', {
       stackName: 'FidelityStreamStack',
+      ...(mskBootstrapServers ? { kafka: this.kafkaStack, mskBootstrapServers } : {}),
     });
     this.lakeStack = new FidelityLakeStack(this, 'FidelityLakeStack', {
       stackName: 'FidelityLakeStack',
@@ -48,14 +67,11 @@ export class FidelityAppStage extends cdk.Stage {
     this.dashboardStack = new FidelityDashboardStack(this, 'FidelityDashboardStack', {
       stackName: 'FidelityDashboardStack',
     });
-    // Kafka + EKS extension (PLAN_KAFKA_EKS.md), single-sitting demo only.
-    // Merging this to main makes CodePipeline create both clusters, and
-    // together they bill ~$0.88/hour (~$21/day) from that moment, mostly
-    // MSK Serverless's hourly cluster fee. Tear down the same day:
-    // remove both stacks from this file and merge, then
-    // `aws cloudformation delete-stack` EKS first, then Kafka (PLAN §7 Phase 6).
-    this.kafkaStack = new FidelityKafkaStack(this, 'FidelityKafkaStack', {
-      stackName: 'FidelityKafkaStack',
+    // Bucket and tables the Kafka consumer writes to. Retained and kept
+    // deployed when the Kafka and EKS stacks are torn down; nothing in it
+    // bills by the hour.
+    this.streamStorageStack = new FidelityStreamStorageStack(this, 'FidelityStreamStorageStack', {
+      stackName: 'FidelityStreamStorageStack',
     });
     // Depends on the Kafka stack (security group rule, IAM statements), so it
     // must be deleted before Kafka.
