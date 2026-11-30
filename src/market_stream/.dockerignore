@@ -2,3 +2,4 @@
 !Dockerfile
 !requirements-container.txt
 !stream_alpaca.py
+!kafka_publisher.py

@@ -9,6 +9,7 @@ import { FidelityDashboardStack } from './dashboard-stack';
 import { FidelityKafkaStack } from './kafka-stack';
 import { FidelityEksStack } from './eks-stack';
 import { FidelityStreamStorageStack } from './stream-storage-stack';
+import { FidelityStreamIcebergStack } from './stream-iceberg-stack';
 
 /**
  * The application stacks, grouped so CDK Pipelines can deploy them together.
@@ -28,6 +29,7 @@ export class FidelityAppStage extends cdk.Stage {
   public readonly kafkaStack: FidelityKafkaStack;
   public readonly eksStack: FidelityEksStack;
   public readonly streamStorageStack: FidelityStreamStorageStack;
+  public readonly streamIcebergStack: FidelityStreamIcebergStack;
 
   constructor(scope: Construct, id: string, props?: cdk.StageProps) {
     super(scope, id, props);
@@ -73,6 +75,12 @@ export class FidelityAppStage extends cdk.Stage {
     this.streamStorageStack = new FidelityStreamStorageStack(this, 'FidelityStreamStorageStack', {
       stackName: 'FidelityStreamStorageStack',
     });
+    // Iceberg table over the consumer's raw ticks. Stays deployed; doesn't
+    // depend on Kafka or EKS. Deploys after the storage stack (needs the bucket).
+    this.streamIcebergStack = new FidelityStreamIcebergStack(this, 'FidelityStreamIcebergStack', {
+      stackName: 'FidelityStreamIcebergStack',
+    });
+    this.streamIcebergStack.addDependency(this.streamStorageStack);
     // Depends on the Kafka stack (security group rule, IAM statements), so it
     // must be deleted before Kafka.
     this.eksStack = new FidelityEksStack(this, 'FidelityEksStack', {
