@@ -153,16 +153,19 @@ export class FidelityKafkaStack extends cdk.Stack {
     // resource type under Kafka's ACL model -- a role that only produces
     // (the market stream) does not need them.
     //
-    // ARN shape: a cluster ARN already ends in `cluster/<name>/<uuid>`.
-    // Topic/group ARNs are formed by *appending* `/topic/<name>` or
-    // `/group/<name>` to the full cluster ARN -- NOT by replacing the
-    // `cluster/` segment. e.g.:
+    // ARN shape (MSK IAM access control): the resource type replaces
+    // `cluster`, and the cluster name and UUID follow it:
     //   arn:aws:kafka:<region>:<account>:cluster/fidelity-ticks/<uuid>
-    //   arn:aws:kafka:<region>:<account>:cluster/fidelity-ticks/<uuid>/topic/market-ticks
-    //   arn:aws:kafka:<region>:<account>:cluster/fidelity-ticks/<uuid>/group/ticks-processor
+    //   arn:aws:kafka:<region>:<account>:topic/fidelity-ticks/<uuid>/market-ticks
+    //   arn:aws:kafka:<region>:<account>:group/fidelity-ticks/<uuid>/ticks-processor
+    // (An earlier version appended /topic/... to the cluster ARN. That matches
+    // nothing, and the consumer failed with GroupAuthorizationFailedError.)
+    // The UUID is only known at deploy time, so take it from the cluster ARN.
     // ------------------------------------------------------------------
-    const topicArn = `${this.cluster.attrArn}/topic/${MARKET_TICKS_TOPIC_NAME}`;
-    const groupArn = `${this.cluster.attrArn}/group/${TICKS_CONSUMER_GROUP_NAME}`;
+    const clusterUuid = cdk.Fn.select(2, cdk.Fn.split('/', this.cluster.attrArn));
+    const arnPrefix = `arn:${this.partition}:kafka:${this.region}:${this.account}`;
+    const topicArn = `${arnPrefix}:topic/fidelity-ticks/${clusterUuid}/${MARKET_TICKS_TOPIC_NAME}`;
+    const groupArn = `${arnPrefix}:group/fidelity-ticks/${clusterUuid}/${TICKS_CONSUMER_GROUP_NAME}`;
 
     this.producerPolicyStatement = new iam.PolicyStatement({
       sid: 'KafkaProduceMarketTicks',
