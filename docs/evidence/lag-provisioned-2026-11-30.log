@@ -161,3 +161,1088 @@ PART  OWNER                                              END   COMMITTED        
    4  ticks-consumer-5b6cf55cff-x4r49                  38089       33318       4771
    5  ticks-consumer-5b6cf55cff-zlm6z                  97643       36288      61355
 LAG_SAMPLE ts=2026-11-30T08:42:37+00:00 total_lag=107380 max_partition_lag=61355 members=4 state=Stable
+
+2026-11-30T08:43:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       19215      20501
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       20308      13660
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       32935         93
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       36868       1221
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       39428      58215
+LAG_SAMPLE ts=2026-11-30T08:43:07+00:00 total_lag=93690 max_partition_lag=58215 members=4 state=Stable
+
+2026-11-30T08:43:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       19694      20022
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       22829      11139
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       43044      54599
+LAG_SAMPLE ts=2026-11-30T08:43:37+00:00 total_lag=85760 max_partition_lag=54599 members=4 state=Stable
+
+2026-11-30T08:44:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       20984      18732
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       25039       8929
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       46159      51484
+LAG_SAMPLE ts=2026-11-30T08:44:07+00:00 total_lag=79145 max_partition_lag=51484 members=4 state=Stable
+
+2026-11-30T08:44:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       24363      15353
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       25160       8808
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       49659      47984
+LAG_SAMPLE ts=2026-11-30T08:44:37+00:00 total_lag=72145 max_partition_lag=47984 members=4 state=Stable
+
+2026-11-30T08:45:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       25863      13853
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       26660       7308
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-tx5ck                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       52767      44876
+LAG_SAMPLE ts=2026-11-30T08:45:07+00:00 total_lag=66037 max_partition_lag=44876 members=4 state=Stable
+
+2026-11-30T08:45:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       29363      10353
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       26660       7308
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-tx5ck                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       55805      41838
+LAG_SAMPLE ts=2026-11-30T08:45:37+00:00 total_lag=59499 max_partition_lag=41838 members=4 state=Stable
+
+2026-11-30T08:46:07+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       29436      10280
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       30087       3881
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       59305      38338
+LAG_SAMPLE ts=2026-11-30T08:46:07+00:00 total_lag=52499 max_partition_lag=38338 members=3 state=Stable
+
+2026-11-30T08:46:37+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       31142       8574
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       31381       2587
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       62894      34749
+LAG_SAMPLE ts=2026-11-30T08:46:37+00:00 total_lag=45910 max_partition_lag=34749 members=3 state=Stable
+
+2026-11-30T08:47:07+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       34110       5606
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       31913       2055
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       65983      31660
+LAG_SAMPLE ts=2026-11-30T08:47:07+00:00 total_lag=39321 max_partition_lag=31660 members=3 state=Stable
+
+2026-11-30T08:47:37+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       35555       4161
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       69582      28061
+LAG_SAMPLE ts=2026-11-30T08:47:37+00:00 total_lag=32222 max_partition_lag=28061 members=3 state=Stable
+
+2026-11-30T08:48:07+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       38769        947
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       73082      24561
+LAG_SAMPLE ts=2026-11-30T08:48:07+00:00 total_lag=25508 max_partition_lag=24561 members=3 state=Stable
+
+2026-11-30T08:48:37+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       76673      20970
+LAG_SAMPLE ts=2026-11-30T08:48:37+00:00 total_lag=20970 max_partition_lag=20970 members=3 state=Stable
+
+2026-11-30T08:49:07+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       79758      17885
+LAG_SAMPLE ts=2026-11-30T08:49:07+00:00 total_lag=17885 max_partition_lag=17885 members=3 state=Stable
+
+2026-11-30T08:49:37+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       83332      14311
+LAG_SAMPLE ts=2026-11-30T08:49:37+00:00 total_lag=14311 max_partition_lag=14311 members=3 state=Stable
+
+2026-11-30T08:50:07+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       86832      10811
+LAG_SAMPLE ts=2026-11-30T08:50:07+00:00 total_lag=10811 max_partition_lag=10811 members=3 state=Stable
+
+2026-11-30T08:50:37+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       90398       7245
+LAG_SAMPLE ts=2026-11-30T08:50:37+00:00 total_lag=7245 max_partition_lag=7245 members=3 state=Stable
+
+2026-11-30T08:51:07+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       93982       3661
+LAG_SAMPLE ts=2026-11-30T08:51:07+00:00 total_lag=3661 max_partition_lag=3661 members=3 state=Stable
+
+2026-11-30T08:51:37+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       97081        562
+LAG_SAMPLE ts=2026-11-30T08:51:37+00:00 total_lag=562 max_partition_lag=562 members=3 state=Stable
+
+2026-11-30T08:52:08+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:52:08+00:00 total_lag=0 max_partition_lag=0 members=3 state=Stable
+
+2026-11-30T08:52:38+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:52:38+00:00 total_lag=0 max_partition_lag=0 members=3 state=Stable
+
+2026-11-30T08:53:08+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:53:08+00:00 total_lag=0 max_partition_lag=0 members=3 state=Stable
+
+2026-11-30T08:53:38+00:00  group=ticks-processor  state=Stable  members=3
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-9w2pg                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-9w2pg                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-x4r49                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:53:38+00:00 total_lag=0 max_partition_lag=0 members=3 state=Stable
+
+2026-11-30T08:54:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:54:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:54:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:54:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:55:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:55:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:55:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:55:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:56:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:56:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:56:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:56:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:57:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:57:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:57:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:57:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:58:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:58:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:58:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:58:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:59:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:59:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T08:59:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T08:59:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:00:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:00:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:00:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:00:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:01:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:01:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:01:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:01:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:02:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:02:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:02:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:02:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:03:08+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:03:08+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:03:38+00:00  group=ticks-processor  state=Stable  members=1
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-rc4pq                  39716       39716          0
+   1  ticks-consumer-5b6cf55cff-rc4pq                  33968       33968          0
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       33028          0
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089       38089          0
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:03:38+00:00 total_lag=0 max_partition_lag=0 members=1 state=Stable
+
+2026-11-30T09:04:08+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:04:08+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:04:38+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:04:38+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:05:08+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:05:08+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:05:38+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:05:38+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:06:08+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:06:08+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:06:38+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:06:38+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:07:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:07:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:07:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:07:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:08:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:08:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:08:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:08:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:09:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:09:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:09:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:09:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:10:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:10:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:10:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:10:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:11:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:11:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:11:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:11:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:12:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:12:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:12:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:12:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:13:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:13:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:13:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:13:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:14:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:14:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:14:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:14:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:15:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:15:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:15:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:15:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:16:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:16:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:16:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:16:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:17:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:17:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:17:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:17:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:18:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:18:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:18:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:18:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:19:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:19:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:19:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:19:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:20:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:20:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:20:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:20:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:21:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:21:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:21:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:21:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:22:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:22:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:22:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:22:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:23:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:23:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:23:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:23:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:24:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:24:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:24:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:24:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:25:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:25:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:25:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:25:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:26:09+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:26:09+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:26:39+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:26:39+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:27:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:27:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:27:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:27:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:28:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:28:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:28:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:28:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:29:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:29:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:29:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:29:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:30:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:30:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:30:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:30:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:31:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:31:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:31:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:31:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:32:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:32:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:32:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:32:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:33:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:33:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:33:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:33:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:34:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:34:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:34:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:34:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:35:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:35:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:35:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:35:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:36:10+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:36:10+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+
+2026-11-30T09:36:40+00:00  group=ticks-processor  state=Empty  members=0
+PART  OWNER                                              END   COMMITTED        LAG
+   0  (unassigned)                                     39716       39716          0
+   1  (unassigned)                                     33968       33968          0
+   2  (unassigned)                                      4582        4582          0
+   3  (unassigned)                                     33028       33028          0
+   4  (unassigned)                                     38089       38089          0
+   5  (unassigned)                                     97643       97643          0
+LAG_SAMPLE ts=2026-11-30T09:36:40+00:00 total_lag=0 max_partition_lag=0 members=0 state=Empty
+2026-11-30 09:36:40,296 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.78.5', 9098)]>: Closing connection. 
+2026-11-30 09:36:40,297 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.52.174', 9098)]>: Closing connection. 
+2026-11-30 09:36:40,297 [INFO] <BrokerConnection node_id=3 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.23.120', 9098)]>: Closing connection. 
+2026-11-30 09:36:40,302 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.52.174', 9098)]>: Closing connection. 
+2026-11-30 09:36:40,310 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.78.5', 9098)]>: Closing connection. 
