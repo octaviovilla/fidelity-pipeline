@@ -1,0 +1,163 @@
+2026-11-30 08:36:57,419 [INFO] <BrokerConnection node_id=bootstrap-1 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.23.120', 9098)]>: connecting to b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 [('172.31.23.120', 9098) IPv4]
+2026-11-30 08:36:57,420 [INFO] Probing node bootstrap-1 broker version
+2026-11-30 08:36:57,511 [INFO] <BrokerConnection node_id=bootstrap-1 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.23.120', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 08:37:04,528 [INFO] <BrokerConnection node_id=bootstrap-1 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.23.120', 9098)]>: Authenticated via OAuth
+2026-11-30 08:37:04,540 [INFO] <BrokerConnection node_id=bootstrap-1 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.23.120', 9098)]>: Connection complete.
+2026-11-30 08:37:04,698 [INFO] Broker version identified as 2.5.0
+2026-11-30 08:37:04,698 [INFO] Set configuration api_version=(2, 5, 0) to skip auto check_version requests on startup
+2026-11-30 08:37:04,698 [INFO] Probing node bootstrap-1 broker version
+2026-11-30 08:37:04,806 [INFO] Broker version identified as 2.5.0
+2026-11-30 08:37:04,806 [INFO] Set configuration api_version=(2, 5, 0) to skip auto check_version requests on startup
+2026-11-30 08:37:04,813 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.52.174', 9098)]>: connecting to b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 [('172.31.52.174', 9098) IPv4]
+2026-11-30 08:37:04,813 [INFO] Probing node 2 broker version
+2026-11-30 08:37:04,816 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.52.174', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 08:37:05,150 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.174', 9098)]>: Authenticated via OAuth
+2026-11-30 08:37:05,150 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.174', 9098)]>: Connection complete.
+2026-11-30 08:37:05,151 [INFO] <BrokerConnection node_id=bootstrap-1 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.23.120', 9098)]>: Closing connection. 
+2026-11-30 08:37:05,298 [INFO] Broker version identified as 2.5.0
+2026-11-30 08:37:05,298 [INFO] Set configuration api_version=(2, 5, 0) to skip auto check_version requests on startup
+2026-11-30 08:37:05,305 [INFO] <BrokerConnection node_id=bootstrap-0 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.78.5', 9098)]>: connecting to b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 [('172.31.78.5', 9098) IPv4]
+2026-11-30 08:37:05,306 [INFO] Probing node bootstrap-0 broker version
+2026-11-30 08:37:05,309 [INFO] <BrokerConnection node_id=bootstrap-0 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.78.5', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 08:37:05,609 [INFO] <BrokerConnection node_id=bootstrap-0 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.78.5', 9098)]>: Authenticated via OAuth
+2026-11-30 08:37:05,610 [INFO] <BrokerConnection node_id=bootstrap-0 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.78.5', 9098)]>: Connection complete.
+2026-11-30 08:37:05,775 [INFO] Broker version identified as 2.5.0
+2026-11-30 08:37:05,775 [INFO] Set configuration api_version=(2, 5, 0) to skip auto check_version requests on startup
+2026-11-30 08:37:05,781 [WARNING] group_id is None: disabling auto-commit.
+2026-11-30 08:37:05,786 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.78.5', 9098)]>: connecting to b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 [('172.31.78.5', 9098) IPv4]
+2026-11-30 08:37:05,787 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.52.174', 9098)]>: connecting to b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 [('172.31.52.174', 9098) IPv4]
+2026-11-30 08:37:05,789 [INFO] <BrokerConnection node_id=3 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.23.120', 9098)]>: connecting to b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 [('172.31.23.120', 9098) IPv4]
+2026-11-30 08:37:05,790 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.78.5', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 08:37:05,814 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.52.174', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 08:37:06,018 [INFO] <BrokerConnection node_id=3 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.23.120', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 08:37:06,350 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.78.5', 9098)]>: Authenticated via OAuth
+2026-11-30 08:37:06,350 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.78.5', 9098)]>: Connection complete.
+2026-11-30 08:37:06,351 [INFO] <BrokerConnection node_id=bootstrap-0 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.78.5', 9098)]>: Closing connection. 
+2026-11-30 08:37:06,449 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.174', 9098)]>: Authenticated via OAuth
+2026-11-30 08:37:06,449 [INFO] <BrokerConnection node_id=2 host=b-2.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.174', 9098)]>: Connection complete.
+2026-11-30 08:37:06,909 [INFO] <BrokerConnection node_id=3 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.23.120', 9098)]>: Authenticated via OAuth
+2026-11-30 08:37:06,910 [INFO] <BrokerConnection node_id=3 host=b-3.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.23.120', 9098)]>: Connection complete.
+2026-11-30 08:37:07,042 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.78.5', 9098)]>: connecting to b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 [('172.31.78.5', 9098) IPv4]
+2026-11-30 08:37:07,051 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.78.5', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 08:37:07,309 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.78.5', 9098)]>: Authenticated via OAuth
+2026-11-30 08:37:07,310 [INFO] <BrokerConnection node_id=1 host=b-1.fidelityticks.txmkp4.c17.kafka.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.78.5', 9098)]>: Connection complete.
+
+2026-11-30T08:37:07+00:00  group=ticks-processor  state=Stable  members=2
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                   6725          73       6652
+   1  ticks-consumer-5b6cf55cff-58hbf                   8929         150       8779
+   2  ticks-consumer-5b6cf55cff-58hbf                    675          11        664
+   3  ticks-consumer-5b6cf55cff-rc4pq                   6065         500       5565
+   4  ticks-consumer-5b6cf55cff-rc4pq                   6740           0       6740
+   5  ticks-consumer-5b6cf55cff-rc4pq                  14931          70      14861
+LAG_SAMPLE ts=2026-11-30T08:37:07+00:00 total_lag=43261 max_partition_lag=14861 members=2 state=Stable
+
+2026-11-30T08:37:37+00:00  group=ticks-processor  state=Stable  members=2
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716         993      38723
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968        1530      32438
+   2  ticks-consumer-5b6cf55cff-58hbf                   4582        1211       3371
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028         607      32421
+   4  ticks-consumer-5b6cf55cff-rc4pq                  38089         285      37804
+   5  ticks-consumer-5b6cf55cff-rc4pq                  97643        3178      94465
+LAG_SAMPLE ts=2026-11-30T08:37:37+00:00 total_lag=239222 max_partition_lag=94465 members=2 state=Stable
+
+2026-11-30T08:38:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716         993      38723
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968        5030      28938
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        1211       3371
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028        2607      30421
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089        2285      35804
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643        6178      91465
+LAG_SAMPLE ts=2026-11-30T08:38:07+00:00 total_lag=228722 max_partition_lag=91465 members=4 state=Stable
+
+2026-11-30T08:38:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716        3070      36646
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968        5953      28015
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        2026       2556
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028        5292      27736
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089        5876      32213
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643        9234      88409
+LAG_SAMPLE ts=2026-11-30T08:38:37+00:00 total_lag=215575 max_partition_lag=88409 members=4 state=Stable
+
+2026-11-30T08:39:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716        5689      34027
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968        6834      27134
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028        5736      27292
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089        9376      28713
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       12734      84909
+LAG_SAMPLE ts=2026-11-30T08:39:07+00:00 total_lag=202075 max_partition_lag=84909 members=4 state=Stable
+
+2026-11-30T08:39:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716        5689      34027
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       10334      23634
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028        9236      23792
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       12458      25631
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       15835      81808
+LAG_SAMPLE ts=2026-11-30T08:39:37+00:00 total_lag=188892 max_partition_lag=81808 members=4 state=Stable
+
+2026-11-30T08:40:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716        8769      30947
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       10754      23214
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       12431      20597
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       16059      22030
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       19456      78187
+LAG_SAMPLE ts=2026-11-30T08:40:07+00:00 total_lag=174975 max_partition_lag=78187 members=4 state=Stable
+
+2026-11-30T08:40:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       10342      29374
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       12181      21787
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       16079      16949
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       19600      18489
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       22573      75070
+LAG_SAMPLE ts=2026-11-30T08:40:37+00:00 total_lag=161669 max_partition_lag=75070 members=4 state=Stable
+
+2026-11-30T08:41:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       10481      29235
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       15542      18426
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       19184      13844
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       23100      14989
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       26073      71570
+LAG_SAMPLE ts=2026-11-30T08:41:07+00:00 total_lag=148064 max_partition_lag=71570 members=4 state=Stable
+
+2026-11-30T08:41:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       13981      25735
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       15542      18426
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       22684      10344
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       26199      11890
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       29190      68453
+LAG_SAMPLE ts=2026-11-30T08:41:37+00:00 total_lag=134848 max_partition_lag=68453 members=4 state=Stable
+
+2026-11-30T08:42:07+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       15028      24688
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       17495      16473
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       25828       7200
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       29771       8318
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       32788      64855
+LAG_SAMPLE ts=2026-11-30T08:42:07+00:00 total_lag=121534 max_partition_lag=64855 members=4 state=Stable
+
+2026-11-30T08:42:37+00:00  group=ticks-processor  state=Stable  members=4
+PART  OWNER                                              END   COMMITTED        LAG
+   0  ticks-consumer-5b6cf55cff-58hbf                  39716       15715      24001
+   1  ticks-consumer-5b6cf55cff-58hbf                  33968       20308      13660
+   2  ticks-consumer-5b6cf55cff-rc4pq                   4582        4582          0
+   3  ticks-consumer-5b6cf55cff-rc4pq                  33028       29435       3593
+   4  ticks-consumer-5b6cf55cff-x4r49                  38089       33318       4771
+   5  ticks-consumer-5b6cf55cff-zlm6z                  97643       36288      61355
+LAG_SAMPLE ts=2026-11-30T08:42:37+00:00 total_lag=107380 max_partition_lag=61355 members=4 state=Stable

@@ -35,12 +35,15 @@ class MSKTokenProvider:
         return token
 
 
-def make_producer(bootstrap_servers: str = None):
+def make_producer(bootstrap_servers: str = None, **overrides):
     """Build a kafka-python KafkaProducer authenticated via MSK IAM auth.
 
     Keyed by `symbol` by the caller (see publish_tick) so a given symbol's
     ticks always land on the same partition -- required for a consumer group
     to process a symbol's ticks in order.
+
+    `overrides` are passed straight to KafkaProducer, e.g. max_block_ms for
+    a caller that must never be blocked for long (the live stream).
     """
     from kafka import KafkaProducer
 
@@ -59,6 +62,7 @@ def make_producer(bootstrap_servers: str = None):
         value_serializer=lambda v: v if isinstance(v, bytes) else v.encode("utf-8"),
         retries=5,
         linger_ms=50,  # small batching window; replay already paces sends itself
+        **overrides,
     )
 
 

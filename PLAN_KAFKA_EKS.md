@@ -311,3 +311,141 @@ This is far more expensive per hour than the rest of the repo, which is almost e
 - A provisioned cluster takes roughly 20–30 minutes to create, longer than Serverless.
 
 **Deploying it:** tear down the current stacks first. CloudFormation would replace the cluster, and the EKS stack's import of the cluster ARN blocks an in-place update.
+
+> **Update (2026-11-29, 11:41 PM PT):** `kafka-provisioned` was merged to `main` without tearing down first. The Serverless EKS stack had already been deleted, and the pipeline began creating the provisioned Kafka cluster and a new EKS stack. Decided to let it finish and demo the provisioned version.
+
+## 16. Real-time S3 copy and an Apache Iceberg table (planned, 2026-11-30)
+
+> **Table format decided 2026-11-30: Apache Iceberg**, switched from Hudi earlier the same night. Iceberg has wider AWS support (Athena can create and `MERGE` into Iceberg tables with plain SQL), partition evolution and hidden partitioning, and is the format most often asked about. The key, partition and upsert design carries over from the Hudi draft.
+
+**Goal:** stop waiting for the nightly `ExportLake` for ticks. MSK Connect copies `market-ticks` to its own S3 bucket every few minutes, and a scheduled job merges those files into an Apache Iceberg table queryable from Athena. The existing data lake bucket is not touched.
+
+**Design:**
+
+```
+market-ticks ──▶ MSK Connect S3 sink (consumer group connect-s3-sink) ──▶ s3://<stream bucket>/raw/ticks/dt=…/hour=…/
+                                                                   │  gzipped JSON, every ~5 min
+                                                                   ▼
+                                     Scheduled MERGE INTO (Athena SQL), every 15–60 min
+                                                                   │
+                                                                   ▼
+                                            s3://<stream bucket>/iceberg/market_ticks/
+                                                                   │
+                                                                   ▼
+                                                Glue catalog → Athena (→ QuickSight)
+```
+
+**Why two layers:** writing Iceberg straight from Kafka needs an always-on streaming job (Spark, Flink, or an Iceberg sink connector) plus the MSK IAM sign-in library for Java. A raw JSON layer plus a scheduled merge is cheaper at ~9 trades/second, and the Iceberg table can be rebuilt from the raw files if its design changes.
+
+### 16a. New bucket (CDK)
+
+- New bucket, e.g. `fidelity-ticks-stream-<account>-us-east-1`: private, encrypted, versioned.
+- `RemovalPolicy.RETAIN`, so the data survives tearing down the Kafka and EKS stacks. It belongs in a stack that stays deployed (e.g. its own `FidelityStreamLakeStack`), not in the demo stacks.
+- Prefixes: `raw/ticks/` for the connector, `iceberg/market_ticks/` for the Iceberg table, plus an Athena query results prefix if the merge runs through Athena.
+
+### 16b. MSK Connect S3 sink (decided 2026-11-30, replaces the custom lake-writer)
+
+**Why Kafka Connect:** configuration instead of custom consumer code, and it shows managed connectors. The connector runs in its own consumer group, so it and `ticks-processor` each get every message: Kafka fan-out without changing the producer.
+
+**Pieces (CDK, demo-only, torn down with the Kafka stack):**
+- **Connector plugin:** an S3 sink connector JAR zipped and uploaded to S3, registered as `msk.CfnCustomPlugin`. Choices: Confluent's S3 sink (Confluent Community License) or Aiven's (Apache 2.0). A small plugins bucket or prefix is needed for the zip.
+- **Connector:** `kafkaconnect.CfnConnector` (MSK Connect), reading `market-ticks` with IAM auth on port 9098, workers in the same 3 subnets, attached to `fidelity-kafka-clients` so the existing 9098 self-rule lets them in.
+- **Service execution role:** Kafka `Connect`, `ReadData`, `DescribeTopic`, plus `AlterGroup`/`DescribeGroup` on the connector's group (`connect-<connector name>`) and the Connect internal topics it creates; `s3:PutObject`/`AbortMultipartUpload` on `raw/ticks/*` in the new bucket only.
+- **S3 gateway VPC endpoint** (free): MSK Connect workers get no public IP and the default VPC has no NAT, so without it they can't reach S3.
+- **Worker logs** to a CloudWatch log group.
+
+**Connector settings to get right:**
+
+| Setting | Value | Why |
+|---|---|---|
+| Format | JSON, gzip | Matches the existing lake files |
+| Partitioner | time-based on the record's `timestamp` field, `dt=YYYY-MM-DD/hour=HH` | Replayed days land in their own folders, not today's |
+| File rotation | ~5 minutes or N records | Avoids thousands of tiny files at ~9 trades/second |
+| Converters | String key, JSON value without schemas | The producer sends plain JSON |
+| Dead-letter topic | `market-ticks-dlq` | Bad records don't stop the connector |
+| Capacity | 1 worker, 1 MCU | Enough at this volume |
+
+The record key (`symbol`) and `ts_id` stay in each JSON record, so the merge can match rows. If an ingest timestamp is needed to pick the newest copy of a duplicate, the connector's file name or a Single Message Transform can add one; check what the chosen connector supports.
+
+**Alternative kept for reference:** a custom `lake-writer` consumer on EKS does the same with no hourly charge and no endpoint.
+
+### 16c. Iceberg table
+
+**Raw table:** a Glue table over `raw/ticks/` (JSON, partitioned by `dt` and `hour`, with partition projection like the existing lake tables), so the merge can read new files with SQL.
+
+**Iceberg table**, created once in Athena:
+
+```sql
+CREATE TABLE fidelity_stream.market_ticks (
+  symbol      string,
+  ts_id       string,
+  ts          timestamp,
+  price       decimal(18,6),
+  size        decimal(18,6),
+  exchange    string,
+  conditions  array<string>,
+  source      string,
+  ingested_at timestamp
+)
+PARTITIONED BY (day(ts))
+LOCATION 's3://<stream bucket>/iceberg/market_ticks/'
+TBLPROPERTIES ('table_type' = 'ICEBERG', 'format' = 'parquet', 'write_compression' = 'zstd');
+```
+
+**Scheduled merge** (every 15–60 minutes, only during market hours), reading only recent raw partitions:
+
+```sql
+MERGE INTO fidelity_stream.market_ticks t
+USING (SELECT * FROM fidelity_stream.raw_ticks WHERE dt >= <last run's date>) s
+ON t.symbol = s.symbol AND t.ts_id = s.ts_id
+WHEN MATCHED THEN UPDATE SET price = s.price, size = s.size, source = s.source, ingested_at = s.ingested_at
+WHEN NOT MATCHED THEN INSERT (...) VALUES (...);
+```
+
+| Setting | Value | Why |
+|---|---|---|
+| Match key | `symbol` + `ts_id` | Same key as `MarketTicksV2`, so replays update rows instead of duplicating them |
+| Partition | `day(ts)`, hidden partitioning | Queries filter on the timestamp itself; the layout can change later without rewriting old data |
+| Write | `MERGE INTO` | Running the same replay twice creates no duplicates |
+| File format and compression | Parquet, `zstd` | Close to gzip's size at much better speed; tick data repeats a lot |
+| Catalog | Glue Data Catalog | Athena and Glue Spark both read it |
+
+**How to run the merge:** an EventBridge Scheduler rule calling a small Lambda (or Step Functions) that runs the Athena query in workgroup `fidelity`. Glue Spark with Iceberg is the alternative if the merge outgrows Athena.
+
+**If duplicates arrive in one batch:** `MERGE` fails when two source rows match the same target row. Deduplicate the source first, keeping the latest `ingested_at` per `symbol` + `ts_id`.
+
+### 16d. Table maintenance (replaces Hudi compaction)
+
+Iceberg has no compaction schedule like Hudi's merge-on-read. Instead, run these occasionally (e.g. nightly), from Athena or Glue:
+
+| Task | Athena command | Why |
+|---|---|---|
+| Merge small files | `OPTIMIZE fidelity_stream.market_ticks REWRITE DATA USING BIN_PACK` | Each 15-minute merge adds small files; this combines them |
+| Remove old snapshots and files | `VACUUM fidelity_stream.market_ticks` | Every merge creates a snapshot; this deletes expired ones and unreferenced files |
+| Snapshot retention | table properties such as `vacuum_max_snapshot_age_seconds` | Bounds how far back time travel goes |
+
+Glue Data Catalog's managed table optimizers can run compaction and snapshot cleanup automatically instead; check whether they're available for this setup.
+
+At this volume a daily `OPTIMIZE` is plenty. Sorting files by `symbol`, `ts` would help queries further but isn't needed yet.
+
+### 16e. Order and prerequisites
+
+1. **Phase 2** (live stream also publishes to Kafka). Without it, the raw bucket only fills during replays.
+2. 16a bucket, then 16b MSK Connect sink (plugin upload, endpoint, connector).
+3. 16c raw table, Iceberg table and scheduled merge.
+4. 16d maintenance.
+
+**Can start now without Kafka:** an Iceberg table built from the existing lake's `curated/market_ticks/` with `CREATE TABLE AS SELECT` or the same `MERGE`, to learn Iceberg first.
+
+**Scope:** ticks only. Holdings and valuations never go through Kafka, so the nightly `ExportLake` stays for those.
+
+**Cost:** MSK Connect bills per MCU-hour while the connector exists (believed ~$0.11/MCU-hour, not confirmed on AWS's pricing page); 1 MCU adds about $2.60/day, so it's created and deleted with the Kafka stack. The S3 gateway endpoint is free. Athena bills per data scanned, so reading only recent raw partitions keeps each merge cheap; scheduling it only during market hours keeps it down further.
+
+**To confirm before building:**
+- MSK Connect's MCU price and minimum capacity.
+- The S3 sink connector's version, license, and its settings for record-field time partitioning, rotation and IAM auth against MSK.
+- That MSK Connect works with `kafka.t3.small` brokers and their ~1 connection/second IAM limit.
+- Athena's Iceberg syntax for this engine version: `MERGE INTO`, `OPTIMIZE`, `VACUUM`, `day()` partitioning, and supported table properties (written above from memory).
+- Lake Formation: if the new bucket is registered, grants for the new database and tables, and removing the default IAM access as with the existing lake tables.
+
+**Alternative considered:** Apache Hudi (record keys, upserts, merge-on-read with compaction). It suits the incremental tick feed too; Iceberg was chosen for broader AWS support and SQL-only writes from Athena.

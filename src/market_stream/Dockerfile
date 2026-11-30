@@ -10,7 +10,8 @@ WORKDIR /app
 COPY requirements-container.txt .
 RUN pip install -r requirements-container.txt
 
-COPY stream_alpaca.py .
+# kafka_publisher.py: Phase 2 Kafka publishing (only used when MSK_BOOTSTRAP_SERVERS is set)
+COPY stream_alpaca.py kafka_publisher.py ./
 
 # Run as a non-root user
 RUN useradd --create-home --uid 10001 stream

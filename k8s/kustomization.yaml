@@ -24,6 +24,8 @@ configMapGenerator:
       - MSK_BOOTSTRAP_SERVERS=REPLACE_ME
       # Needed by the replay Job: its role can't list buckets to find the lake.
       - LAKE_BUCKET=fidelity-lake-ACCOUNT_ID-us-east-1
+      # Where the consumer writes raw ticks and rejects (FidelityStreamStorageStack).
+      - STREAM_BUCKET=fidelity-ticks-stream-ACCOUNT_ID-us-east-1
 
 images:
   - name: CONSUMER_IMAGE

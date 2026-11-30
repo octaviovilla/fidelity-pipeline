@@ -13,6 +13,7 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
+import type { FidelityKafkaStack } from './kafka-stack';
 
 /**
  * Number of Fargate stream tasks. 0 = built but not running (EC2 still streams).
@@ -25,6 +26,22 @@ export const STREAM_DESIRED_COUNT = 1;
 export interface FidelityStreamStackProps extends cdk.StackProps {
   /** Where the missing-trades alarm emails. Defaults to vi.octavio11@gmail.com. */
   readonly alertEmail?: string;
+  /**
+   * Phase 2 (PLAN_KAFKA_EKS.md): when set, the stream also publishes each
+   * flushed batch to market-ticks. Adds the producer IAM statement, the
+   * shared Kafka security group, and MSK_BOOTSTRAP_SERVERS to the task.
+   * Omit it and the stream runs exactly as before (DynamoDB only).
+   */
+  readonly kafka?: FidelityKafkaStack;
+  /**
+   * The cluster's IAM bootstrap broker string. MSK doesn't expose it as a
+   * CloudFormation attribute, so it's looked up after the cluster exists
+   * (aws kafka get-bootstrap-brokers) and passed in as CDK context
+   * `mskBootstrapServers`. Empty = Kafka publishing stays off even if
+   * `kafka` is set; the IAM and network access are still created, so it can
+   * be switched on with a single redeploy.
+   */
+  readonly mskBootstrapServers?: string;
 }
 
 /**
@@ -57,6 +74,12 @@ export class FidelityStreamStack extends cdk.Stack {
       actions: ['dynamodb:PutItem', 'dynamodb:BatchWriteItem'],
       resources: ticksTableArns,
     }));
+
+    // Phase 2: write to market-ticks (Connect, DescribeTopic, WriteData only;
+    // no read, no consumer groups).
+    if (props?.kafka) {
+      this.role.addToPolicy(props.kafka.producerPolicyStatement);
+    }
 
     secretsmanager.Secret
       .fromSecretNameV2(this, 'AlpacaSecret', 'fidelity-pipeline/alpaca')
@@ -100,6 +123,9 @@ export class FidelityStreamStack extends cdk.Stack {
         TICKS_TABLE: 'MarketTicksV2',
         LEGACY_TICKS_TABLE: '',
         ALPACA_SECRET_ID: 'fidelity-pipeline/alpaca',
+        // Phase 2: empty disables Kafka publishing in stream_alpaca.py.
+        MSK_BOOTSTRAP_SERVERS: props?.kafka ? (props.mskBootstrapServers ?? '') : '',
+        MARKET_TICKS_TOPIC: 'market-ticks',
       },
       logging: ecs.LogDrivers.awsLogs({ logGroup, streamPrefix: 'stream' }),
       stopTimeout: cdk.Duration.seconds(30),
@@ -122,7 +148,10 @@ export class FidelityStreamStack extends cdk.Stack {
       maxHealthyPercent: 100,
       assignPublicIp: true,
       vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
-      securityGroups: [sg],
+      // Phase 2: the shared Kafka client group lets the task reach the
+      // brokers on 9098 (its self-referencing ingress rule). The stream's own
+      // group stays as-is, with no inbound rules.
+      securityGroups: props?.kafka ? [sg, props.kafka.clientSecurityGroup] : [sg],
       circuitBreaker: { rollback: true },
     });
 
