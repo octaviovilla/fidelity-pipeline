@@ -156,7 +156,7 @@ describe('FidelityKafkaStack', () => {
       'kafka-cluster:ReadData',
     ]);
     expect(JSON.stringify(json)).not.toContain('WriteData');
-    expect(JSON.stringify(json)).toContain(`/group/${TICKS_CONSUMER_GROUP_NAME}`);
+    expect(JSON.stringify(json)).toContain(`/${TICKS_CONSUMER_GROUP_NAME}`);
   });
 
   test('admin statement can create the topic, and nothing else', () => {
@@ -165,7 +165,7 @@ describe('FidelityKafkaStack', () => {
       'kafka-cluster:CreateTopic',
       'kafka-cluster:DescribeTopic',
     ]);
-    expect(JSON.stringify(resolveStatement(stack.adminPolicyStatement))).not.toContain('/group/');
+    expect(JSON.stringify(resolveStatement(stack.adminPolicyStatement))).not.toContain(':group/');
   });
 
   test('monitor statement is read-only: describe topic and group, no read or write', () => {
@@ -174,23 +174,32 @@ describe('FidelityKafkaStack', () => {
       'kafka-cluster:DescribeGroup',
       'kafka-cluster:DescribeTopic',
     ]);
-    expect(JSON.stringify(resolveStatement(stack.monitorPolicyStatement))).toContain(`/group/${TICKS_CONSUMER_GROUP_NAME}`);
+    expect(JSON.stringify(resolveStatement(stack.monitorPolicyStatement))).toContain(`/${TICKS_CONSUMER_GROUP_NAME}`);
   });
 
-  test('topic and group ARNs are appended to the cluster ARN, not built by replacing cluster/', () => {
-    // The correct shape is <cluster ARN>/topic/<name>. An earlier draft
-    // replaced ":cluster/" with ":topic/", which produced an ARN that
-    // doesn't exist. After resolve, each ARN is an Fn::Join of the cluster
-    // ARN followed by the suffix.
+  test('topic and group ARNs use MSK IAM format: <type>/<cluster name>/<cluster uuid>/<name>', () => {
+    // arn:aws:kafka:<region>:<account>:topic/fidelity-ticks/<uuid>/market-ticks
+    // arn:aws:kafka:<region>:<account>:group/fidelity-ticks/<uuid>/ticks-processor
+    // The UUID is element 2 of the cluster ARN split on "/". A previous
+    // version appended /topic/... to the cluster ARN, which matched nothing
+    // and failed live with GroupAuthorizationFailedError.
+    const uuid = { 'Fn::Select': [2, { 'Fn::Split': ['/', { 'Fn::GetAtt': ['TicksCluster', 'Arn'] }] }] };
+    const arnFor = (type: string, name: string) => ({
+      'Fn::Join': ['', [
+        'arn:', { Ref: 'AWS::Partition' }, `:kafka:us-east-1:111122223333:${type}/fidelity-ticks/`,
+        uuid, `/${name}`,
+      ]],
+    });
+    const topicArn = arnFor('topic', MARKET_TICKS_TOPIC_NAME);
+    const groupArn = arnFor('group', TICKS_CONSUMER_GROUP_NAME);
+
     for (const s of [stack.producerPolicyStatement, stack.consumerPolicyStatement,
                      stack.adminPolicyStatement, stack.monitorPolicyStatement]) {
       const resources: any[] = resolveStatement(s).Resource;
-      const topic = resources.find((r) => JSON.stringify(r).includes(`/topic/${MARKET_TICKS_TOPIC_NAME}`));
-      expect(topic).toEqual({
-        'Fn::Join': ['', [{ 'Fn::GetAtt': ['TicksCluster', 'Arn'] }, `/topic/${MARKET_TICKS_TOPIC_NAME}`]],
-      });
-      expect(JSON.stringify(resources)).not.toContain(':topic/');
-      expect(JSON.stringify(resources)).not.toContain(':group/');
+      expect(resources).toContainEqual(topicArn);
+      expect(JSON.stringify(resources)).not.toContain('/topic/market-ticks"');   // old, wrong shape
     }
+    expect(resolveStatement(stack.consumerPolicyStatement).Resource).toContainEqual(groupArn);
+    expect(resolveStatement(stack.monitorPolicyStatement).Resource).toContainEqual(groupArn);
   });
 });
