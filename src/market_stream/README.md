@@ -38,7 +38,9 @@ How it stays out of DynamoDB's way:
 - **Order:** a batch is published only after DynamoDB has saved it. A failed DynamoDB write is re-queued as before and published once it lands.
 - **Best effort:** connection failures are logged (`Kafka unavailable`) and retried once a minute; delivery failures are counted and logged, not retried.
 - **No stalls:** `max_block_ms=2000`, so a send waits at most 2 s for Kafka (default is 60 s).
-- **Shutdown:** the producer is flushed and closed after the final DynamoDB flush, and logs `Kafka: N ticks sent, M failed`.
+- **Durability and order:** `acks="all"` (a send counts only once every in-sync copy has it) and one request in flight per broker, so a retry can't reorder a symbol's trades.
+- **Shutdown:** after `SIGTERM`, the stream waits up to 25 s (ECS allows 30): the final DynamoDB flush, then up to 8 s to flush Kafka. It logs `Kafka: N queued, N delivered, N failed, N unconfirmed at shutdown`; `delivered` counts broker confirmations, not just sends.
+- **Class name:** `BestEffortKafkaPublisher` (was `KafkaSidecar`; it's a helper object in the same process, not a sidecar container).
 - **What's sent:** the DynamoDB item minus `ttl`, as JSON (decimals as floats), keyed by `symbol`.
 - **Library pins:** `kafka-python==2.0.2` and `aws-msk-iam-sasl-signer-python==1.0.1`. The sign-in code uses 2.0.2's token-provider API; newer `kafka-python` versions changed it.
 - **Connection limit:** `kafka.t3.small` brokers accept about one new IAM connection per second each, which the once-a-minute retry respects.

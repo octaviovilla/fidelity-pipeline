@@ -53,17 +53,24 @@ def make_producer(bootstrap_servers: str = None, **overrides):
             "MSK_BOOTSTRAP_SERVERS is not set. Set it once FidelityKafkaStack "
             "is deployed (Phase 1) -- see `aws kafka get-bootstrap-brokers`."
         )
-    return KafkaProducer(
+    settings = dict(
         bootstrap_servers=servers.split(","),
         security_protocol="SASL_SSL",
         sasl_mechanism="OAUTHBEARER",
         sasl_oauth_token_provider=MSKTokenProvider(),
         key_serializer=lambda k: k.encode("utf-8") if isinstance(k, str) else k,
         value_serializer=lambda v: v if isinstance(v, bytes) else v.encode("utf-8"),
+        # Wait for every in-sync copy before a send counts as delivered. With
+        # the default (acks=1) a broker failing right after acknowledging can
+        # lose the message. The topic has 3 copies, one per broker.
+        acks="all",
         retries=5,
         linger_ms=50,  # small batching window; replay already paces sends itself
-        **overrides,
     )
+    # Callers can override any setting, e.g. max_block_ms and
+    # max_in_flight_requests_per_connection for the live stream.
+    settings.update(overrides)
+    return KafkaProducer(**settings)
 
 
 class DeliveryError(Exception):
