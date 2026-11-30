@@ -4,11 +4,15 @@
 
 Issues 5 (plain-text keys) and 10 (packages the stream doesn't use) below are fixed. The rest reflect the code as it still runs today.
 
+> **2026-11-30 — Phase 2 ([PLAN_KAFKA_EKS.md](../../PLAN_KAFKA_EKS.md)):** after each successful DynamoDB flush, the stream also publishes the same batch to the Kafka topic `market-ticks`, when `MSK_BOOTSTRAP_SERVERS` is set. DynamoDB is still the source of truth; see "Kafka publishing" below.
+
 ## Files
 
 | File | Purpose |
 |---|---|
-| `stream_alpaca.py` | Long-running service. Streams real-time trades for 30 US stocks/ETFs from Alpaca's free IEX feed and batch-writes them to DynamoDB `MarketTicksV2` |
+| `stream_alpaca.py` | Long-running service. Streams real-time trades for 30 US stocks/ETFs from Alpaca's free IEX feed and batch-writes them to DynamoDB `MarketTicksV2`, then (Phase 2) publishes each flushed batch to Kafka |
+| `kafka_publisher.py` | Shared Kafka producer with MSK IAM sign-in (`aws-msk-iam-sasl-signer-python`), keyed by `symbol`, with delivery-failure callbacks. Used by the stream and by `scripts/replay_market_ticks.py` |
+| `Dockerfile`, `.dockerignore`, `requirements-container.txt` | Fargate image (arm64, Python 3.11). `.dockerignore` excludes everything not listed, so new files must be added there too |
 | `portfolio_valuation.py` | Run by hand. Values the latest Fidelity snapshot using live Alpaca prices from `MarketTicksV2`, falling back to the snapshot price |
 | `alpaca-stream.service` | **Historical only** — systemd unit used on the retired EC2 instance (`Restart=always`, 15 s delay, loads `/etc/alpaca.env`, runs as `ec2-user`). Fargate runs the same script via the Dockerfile's `CMD`, not this unit |
 | `requirements.txt` | `pip freeze` of the server's venv |
@@ -22,6 +26,24 @@ Issues 5 (plain-text keys) and 10 (packages the stream doesn't use) below are fi
 - **AWS access:** `dynamodb:BatchWriteItem` / `PutItem` on `MarketTicksV2` only, using `MarketStreamRole` (the task role; EC2/instance-profile trust was removed 2026-11-28).
 - **Symbols (30):** ROL, AAPL, B, AU, GFI, JBS, NSRGY, RL, TSLA, TJX, META, TLK, VZ, NYT, NVO, SNY, INTU, MSFT, ORCL, AMZN, SMCI, IMO, SM, SPY, OXY, MPLX, WES, ATO, NRG, MU.
 - **Data only during market hours** (IEX), about 6:30 AM–1:00 PM PT on weekdays.
+
+## Kafka publishing (Phase 2, since 2026-11-30)
+
+| Setting | Where | Effect |
+|---|---|---|
+| `MSK_BOOTSTRAP_SERVERS` | Task environment, from `mskBootstrapServers` in `infra/cdk.json` | Empty = Kafka off; the stream behaves exactly as before |
+| `MARKET_TICKS_TOPIC` | Task environment | `market-ticks` |
+
+How it stays out of DynamoDB's way:
+- **Order:** a batch is published only after DynamoDB has saved it. A failed DynamoDB write is re-queued as before and published once it lands.
+- **Best effort:** connection failures are logged (`Kafka unavailable`) and retried once a minute; delivery failures are counted and logged, not retried.
+- **No stalls:** `max_block_ms=2000`, so a send waits at most 2 s for Kafka (default is 60 s).
+- **Shutdown:** the producer is flushed and closed after the final DynamoDB flush, and logs `Kafka: N ticks sent, M failed`.
+- **What's sent:** the DynamoDB item minus `ttl`, as JSON (decimals as floats), keyed by `symbol`.
+- **Library pins:** `kafka-python==2.0.2` and `aws-msk-iam-sasl-signer-python==1.0.1`. The sign-in code uses 2.0.2's token-provider API; newer `kafka-python` versions changed it.
+- **Connection limit:** `kafka.t3.small` brokers accept about one new IAM connection per second each, which the once-a-minute retry respects.
+
+To turn it off: empty `mskBootstrapServers` in `infra/cdk.json` and merge. Do that **before** deleting the Kafka stack, or CloudFormation refuses to delete exports the stream stack still uses.
 
 ## `portfolio_valuation.py`
 
@@ -65,10 +87,13 @@ Issues 5 (plain-text keys) and 10 (packages the stream doesn't use) below are fi
 ```
 The `FidelityHoldings` statement is only needed if `portfolio_valuation.py` is run (by hand, locally) — the deployed `MarketStreamRole` doesn't grant it, since only `stream_alpaca.py` runs continuously on Fargate.
 
+With Kafka on, CDK adds one more statement to `MarketStreamRole`: `kafka-cluster:Connect`, `DescribeTopic` and `WriteData` on the `fidelity-ticks` cluster and the `market-ticks` topic only (no read, no consumer groups). The task also carries the `fidelity-kafka-clients` security group, which lets it reach the brokers on port 9098.
+
 ## Running on Fargate (current, since 2026-11-24)
 
 - Base image `public.ecr.aws/docker/library/python:3.11-slim` (switched from Docker Hub after a CodeBuild pull-rate-limit failure), trimmed requirements, `CMD ["python", "-u", "stream_alpaca.py"]`.
 - 0.25 vCPU / 0.5 GB (the server used about 170 MB; the Fargate task definition matches that headroom).
 - ECS restarts the task if it crashes, replacing `Restart=always`. ECS only checks process liveness, not whether trades are actually being flushed — that gap is why the `market-stream-no-trades-flushed` CloudWatch alarm exists (see the top-level README's Monitoring section).
+- Phase 2 Kafka publishing runs inside the same flush thread, after the DynamoDB write (see above).
 - Issue 1 (the 2-second flusher) is still open — ticks can still be lost if a task stops between 25-item flushes.
 - Alpaca's free data plan allows only **one live connection per account**, which is why the 2026-11-24 cutover was a direct EC2→Fargate handoff rather than a side-by-side trial run.
