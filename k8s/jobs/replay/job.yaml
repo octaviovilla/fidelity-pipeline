@@ -1,0 +1,36 @@
+# Replays last week's ticks from the S3 lake onto market-ticks.
+# Start it after the consumer is running, then watch the HPA scale:
+#   kubectl apply -k k8s/jobs/replay
+#   kubectl -n fidelity logs -f job/replay
+#   kubectl -n fidelity get hpa ticks-consumer -w
+# To replay again, delete the old Job first (Job specs can't be changed):
+#   kubectl -n fidelity delete job replay
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: replay
+spec:
+  # Don't retry automatically: a rerun publishes the same ticks again.
+  # The consumer's writes overwrite, so it's harmless, but it confuses the demo.
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      serviceAccountName: ticks-replay
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: replay
+          image: REPLAY_IMAGE
+          # 1,054,896 rows for Nov 23-27. --speed 0 sends them as fast as
+          # possible, which is what builds consumer lag and CPU load.
+          args: ["--days", "2026-11-23:2026-11-27", "--speed", "0"]
+          envFrom:
+            - configMapRef: { name: fidelity-config }   # MSK_BOOTSTRAP_SERVERS, AWS_REGION, LAKE_BUCKET
+          # The replay loads all rows into memory before sorting them. About
+          # a million rows needs roughly 1-1.5 GB. Reduce --days if it's OOMKilled.
+          resources:
+            requests: { cpu: 250m, memory: 1Gi }
+            limits:   { cpu: "1",  memory: 1536Mi }
