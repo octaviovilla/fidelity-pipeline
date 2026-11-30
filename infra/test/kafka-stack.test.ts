@@ -57,7 +57,7 @@ describe('FidelityKafkaStack', () => {
 
   // ---- cluster ------------------------------------------------------------
 
- provisioned MSK cluster named fidelity-ticks, and no Serverless cluster', () => {
+  test('creates exactly one provisioned MSK cluster named fidelity-ticks, and no Serverless cluster', () => {
     template.resourceCountIs('AWS::MSK::Cluster', 1);
     template.resourceCountIs('AWS::MSK::ServerlessCluster', 0);
     template.hasResourceProperties('AWS::MSK::Cluster', {
