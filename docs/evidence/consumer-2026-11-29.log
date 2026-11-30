@@ -1,0 +1,200 @@
+2026-11-30 02:36:36,950 [INFO] Updating subscribed topics to: ('market-ticks',)
+2026-11-30 02:36:36,951 [INFO] Consuming market-ticks as group ticks-processor
+2026-11-30 02:36:36,955 [INFO] Group coordinator for ticks-processor is BrokerMetadata(nodeId='coordinator-38', host='b38-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com', port=9098, rack=None)
+2026-11-30 02:36:36,955 [INFO] Discovered coordinator coordinator-38 for group ticks-processor
+2026-11-30 02:36:36,955 [INFO] Starting new heartbeat thread
+2026-11-30 02:36:36,955 [INFO] Revoking previously assigned partitions set() for group ticks-processor
+2026-11-30 02:36:36,956 [INFO] <BrokerConnection node_id=coordinator-38 host=b38-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.25.215', 9098)]>: connecting to b38-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.25.215', 9098) IPv4]
+2026-11-30 02:36:37,057 [INFO] <BrokerConnection node_id=coordinator-38 host=b38-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.25.215', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:36:37,399 [INFO] <BrokerConnection node_id=coordinator-38 host=b38-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.25.215', 9098)]>: Authenticated via OAuth
+2026-11-30 02:36:37,399 [INFO] <BrokerConnection node_id=coordinator-38 host=b38-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.25.215', 9098)]>: Connection complete.
+2026-11-30 02:36:37,399 [INFO] <BrokerConnection node_id=bootstrap-0 host=boot-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connected> [IPv4 ('172.31.25.215', 9098)]>: Closing connection. 
+2026-11-30 02:36:37,501 [INFO] (Re-)joining group ticks-processor
+2026-11-30 02:36:40,193 [INFO] Successfully joined group ticks-processor with generation 14
+2026-11-30 02:36:40,193 [INFO] Updated partition assignment: [TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1)]
+2026-11-30 02:36:40,193 [INFO] Setting newly assigned partitions {TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1)} for group ticks-processor
+2026-11-30 02:36:40,201 [INFO] <BrokerConnection node_id=97 host=b97-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.52.126', 9098)]>: connecting to b97-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.52.126', 9098) IPv4]
+2026-11-30 02:36:40,204 [INFO] <BrokerConnection node_id=94 host=b94-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.52.126', 9098)]>: connecting to b94-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.52.126', 9098) IPv4]
+2026-11-30 02:36:40,204 [INFO] <BrokerConnection node_id=97 host=b97-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.52.126', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:36:40,217 [INFO] <BrokerConnection node_id=94 host=b94-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.52.126', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:36:40,323 [INFO] <BrokerConnection node_id=97 host=b97-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Authenticated via OAuth
+2026-11-30 02:36:40,323 [INFO] <BrokerConnection node_id=97 host=b97-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Connection complete.
+2026-11-30 02:36:40,408 [INFO] <BrokerConnection node_id=94 host=b94-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Authenticated via OAuth
+2026-11-30 02:36:40,408 [INFO] <BrokerConnection node_id=94 host=b94-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Connection complete.
+2026-11-30 02:36:44,938 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:36:49,236 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:36:53,526 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:36:57,809 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:37:02,109 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:37:06,414 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:37:10,646 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:37:14,924 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:37:19,222 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:37:23,837 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:37:28,061 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:37:32,336 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:37:36,657 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:37:40,937 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:37:45,241 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:37:49,561 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:37:53,857 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:37:58,137 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:38:02,674 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:38:06,961 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:11,309 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:15,740 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:20,029 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:24,325 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:28,567 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:32,849 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:37,139 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:41,426 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:38:45,870 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:38:50,161 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:38:54,461 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:38:58,762 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:39:03,025 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:39:07,280 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:39:11,588 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:39:16,056 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:39:20,362 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:39:24,813 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:39:29,074 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:39:33,362 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:39:37,613 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:39:41,861 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:39:46,156 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:39:50,456 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:39:54,713 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:39:58,961 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:40:03,226 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:40:07,674 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:40:12,113 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:16,409 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:20,674 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:24,965 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:29,272 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:33,575 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:37,873 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:42,171 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:40:46,714 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:40:50,976 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:40:55,269 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:40:59,534 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:41:03,814 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:41:08,082 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:41:12,561 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:41:16,861 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:41:21,126 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:41:25,414 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:41:29,873 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:41:34,162 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:41:38,456 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:41:42,726 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:41:46,976 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:41:51,261 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:41:55,524 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:41:59,926 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:42:04,209 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:42:08,661 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:42:12,961 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:17,256 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:21,533 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:25,814 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:30,076 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:34,380 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:38,626 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:42,914 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:42:47,513 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:42:51,794 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:42:56,113 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:00,486 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:04,809 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:09,116 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:13,413 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:17,757 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:22,014 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:26,361 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:43:30,789 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:43:35,088 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:43:39,561 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:43:43,874 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:43:48,174 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:43:52,485 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:43:56,783 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:44:01,087 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:44:05,390 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:44:09,885 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:44:14,209 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:18,562 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:22,862 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:27,362 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:31,674 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:36,023 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:40,362 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:44,656 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:44:49,061 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:44:53,361 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:44:57,661 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:45:02,033 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:45:06,361 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:45:10,626 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:45:14,908 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:45:19,180 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:45:23,470 [INFO] Committed 500 valid, 0 rejected from partitions 1
+2026-11-30 02:45:28,082 [INFO] Committed 500 valid, 0 rejected from partitions 0,1
+2026-11-30 02:45:32,373 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:45:36,674 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:45:40,961 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:45:45,313 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:45:49,562 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:45:53,861 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:45:58,126 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:02,513 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:06,161 [INFO] Committed 420 valid, 0 rejected from partitions 0
+2026-11-30 02:46:10,568 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:15,016 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:19,274 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:23,562 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:27,857 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:32,167 [INFO] Committed 500 valid, 0 rejected from partitions 0
+2026-11-30 02:46:33,861 [INFO] Committed 195 valid, 0 rejected from partitions 0
+2026-11-30 02:46:37,325 [INFO] <BrokerConnection node_id=41 host=b41-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.52.126', 9098)]>: connecting to b41-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.52.126', 9098) IPv4]
+2026-11-30 02:46:37,328 [INFO] <BrokerConnection node_id=41 host=b41-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.52.126', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:46:37,422 [INFO] <BrokerConnection node_id=41 host=b41-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Authenticated via OAuth
+2026-11-30 02:46:37,422 [INFO] <BrokerConnection node_id=41 host=b41-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Connection complete.
+2026-11-30 02:53:00,247 [WARNING] Heartbeat failed for group ticks-processor because it is rebalancing
+2026-11-30 02:53:00,247 [INFO] Revoking previously assigned partitions {TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1)} for group ticks-processor
+2026-11-30 02:53:00,247 [INFO] (Re-)joining group ticks-processor
+2026-11-30 02:53:01,154 [INFO] Successfully joined group ticks-processor with generation 15
+2026-11-30 02:53:01,155 [INFO] Updated partition assignment: [TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1)]
+2026-11-30 02:53:01,155 [INFO] Setting newly assigned partitions {TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1)} for group ticks-processor
+2026-11-30 02:53:13,164 [WARNING] Heartbeat failed for group ticks-processor because it is rebalancing
+2026-11-30 02:53:13,164 [INFO] Revoking previously assigned partitions {TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1)} for group ticks-processor
+2026-11-30 02:53:13,164 [INFO] (Re-)joining group ticks-processor
+2026-11-30 02:53:13,174 [INFO] Successfully joined group ticks-processor with generation 16
+2026-11-30 02:53:13,174 [INFO] Updated partition assignment: [TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1), TopicPartition(topic='market-ticks', partition=2)]
+2026-11-30 02:53:13,174 [INFO] Setting newly assigned partitions {TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1), TopicPartition(topic='market-ticks', partition=2)} for group ticks-processor
+2026-11-30 02:53:13,181 [INFO] <BrokerConnection node_id=95 host=b95-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.52.126', 9098)]>: connecting to b95-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.52.126', 9098) IPv4]
+2026-11-30 02:53:13,184 [INFO] <BrokerConnection node_id=95 host=b95-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.52.126', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:53:13,285 [INFO] <BrokerConnection node_id=95 host=b95-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Authenticated via OAuth
+2026-11-30 02:53:13,285 [INFO] <BrokerConnection node_id=95 host=b95-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.52.126', 9098)]>: Connection complete.
+2026-11-30 02:53:16,178 [WARNING] Heartbeat failed for group ticks-processor because it is rebalancing
+2026-11-30 02:53:16,179 [INFO] Revoking previously assigned partitions {TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1), TopicPartition(topic='market-ticks', partition=2)} for group ticks-processor
+2026-11-30 02:53:16,179 [INFO] (Re-)joining group ticks-processor
+2026-11-30 02:53:16,182 [INFO] Elected group leader -- performing partition assignments using range
+2026-11-30 02:53:16,186 [INFO] Successfully joined group ticks-processor with generation 17
+2026-11-30 02:53:16,186 [INFO] Updated partition assignment: [TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=1), TopicPartition(topic='market-ticks', partition=2), TopicPartition(topic='market-ticks', partition=3), TopicPartition(topic='market-ticks', partition=4), TopicPartition(topic='market-ticks', partition=5)]
+2026-11-30 02:53:16,187 [INFO] Setting newly assigned partitions {TopicPartition(topic='market-ticks', partition=5), TopicPartition(topic='market-ticks', partition=0), TopicPartition(topic='market-ticks', partition=3), TopicPartition(topic='market-ticks', partition=4), TopicPartition(topic='market-ticks', partition=1), TopicPartition(topic='market-ticks', partition=2)} for group ticks-processor
+2026-11-30 02:53:16,193 [INFO] <BrokerConnection node_id=68 host=b68-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.25.215', 9098)]>: connecting to b68-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.25.215', 9098) IPv4]
+2026-11-30 02:53:16,196 [INFO] <BrokerConnection node_id=69 host=b69-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.69.133', 9098)]>: connecting to b69-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.69.133', 9098) IPv4]
+2026-11-30 02:53:16,199 [INFO] <BrokerConnection node_id=60 host=b60-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <connecting> [IPv4 ('172.31.69.133', 9098)]>: connecting to b60-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 [('172.31.69.133', 9098) IPv4]
+2026-11-30 02:53:16,200 [INFO] <BrokerConnection node_id=68 host=b68-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.25.215', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:53:16,212 [INFO] <BrokerConnection node_id=69 host=b69-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.69.133', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:53:16,262 [INFO] <BrokerConnection node_id=60 host=b60-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <handshake> [IPv4 ('172.31.69.133', 9098)]>: Loading system default SSL CAs from DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+2026-11-30 02:53:16,408 [INFO] <BrokerConnection node_id=68 host=b68-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.25.215', 9098)]>: Authenticated via OAuth
+2026-11-30 02:53:16,408 [INFO] <BrokerConnection node_id=68 host=b68-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.25.215', 9098)]>: Connection complete.
+2026-11-30 02:53:16,435 [INFO] <BrokerConnection node_id=69 host=b69-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.69.133', 9098)]>: Authenticated via OAuth
+2026-11-30 02:53:16,435 [INFO] <BrokerConnection node_id=69 host=b69-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.69.133', 9098)]>: Connection complete.
+2026-11-30 02:53:16,525 [INFO] <BrokerConnection node_id=60 host=b60-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.69.133', 9098)]>: Authenticated via OAuth
+2026-11-30 02:53:16,525 [INFO] <BrokerConnection node_id=60 host=b60-q6p0nx3m.c2.kafka-serverless.us-east-1.amazonaws.com:9098 <authenticating> [IPv4 ('172.31.69.133', 9098)]>: Connection complete.

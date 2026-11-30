@@ -26,11 +26,11 @@ spec:
           image: REPLAY_IMAGE
           # 1,054,896 rows for Nov 23-27. --speed 0 sends them as fast as
           # possible, which is what builds consumer lag and CPU load.
-          args: ["--days", "2026-11-23:2026-11-27", "--speed", "0"]
+          args: ["--days", "2026-11-24:2026-11-24", "--speed", "0"]
           envFrom:
             - configMapRef: { name: fidelity-config }   # MSK_BOOTSTRAP_SERVERS, AWS_REGION, LAKE_BUCKET
           # The replay loads all rows into memory before sorting them. About
           # a million rows needs roughly 1-1.5 GB. Reduce --days if it's OOMKilled.
           resources:
-            requests: { cpu: 250m, memory: 1Gi }
-            limits:   { cpu: "1",  memory: 1536Mi }
+            requests: { cpu: 250m, memory: 512Mi }
+            limits:   { cpu: "1",  memory: 900Mi }

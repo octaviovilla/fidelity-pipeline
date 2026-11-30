@@ -1,0 +1,8 @@
+NAME                              READY   STATUS      RESTARTS   AGE     IP              NODE                            NOMINATED NODE   READINESS GATES
+create-topic-87n59                0/1     Completed   0          3m16s   172.31.23.165   ip-172-31-28-203.ec2.internal   <none>           <none>
+lag-check-fnjng                   1/1     Running     0          3m4s    172.31.29.83    ip-172-31-28-203.ec2.internal   <none>           <none>
+replay-6fsc9                      0/1     Completed   0          3m3s    172.31.17.70    ip-172-31-28-203.ec2.internal   <none>           <none>
+ticks-consumer-86c5ddbd4d-5knfm   1/1     Running     0          2m22s   172.31.73.194   ip-172-31-78-194.ec2.internal   <none>           <none>
+ticks-consumer-86c5ddbd4d-8vsbs   1/1     Running     0          3m40s   172.31.28.63    ip-172-31-28-203.ec2.internal   <none>           <none>
+ticks-consumer-86c5ddbd4d-g4d78   1/1     Running     0          2m22s   172.31.64.233   ip-172-31-78-194.ec2.internal   <none>           <none>
+ticks-consumer-86c5ddbd4d-mtpqn   1/1     Running     0          3m28s   172.31.21.110   ip-172-31-28-203.ec2.internal   <none>           <none>
