@@ -6,6 +6,8 @@ import { FidelityIngestStack } from './ingest-stack';
 import { FidelityStreamStack } from './stream-stack';
 import { FidelityLakeStack } from './lake-stack';
 import { FidelityDashboardStack } from './dashboard-stack';
+import { FidelityKafkaStack } from './kafka-stack';
+import { FidelityEksStack } from './eks-stack';
 
 /**
  * The application stacks, grouped so CDK Pipelines can deploy them together.
@@ -22,6 +24,8 @@ export class FidelityAppStage extends cdk.Stage {
   public readonly streamStack: FidelityStreamStack;
   public readonly lakeStack: FidelityLakeStack;
   public readonly dashboardStack: FidelityDashboardStack;
+  public readonly kafkaStack: FidelityKafkaStack;
+  public readonly eksStack: FidelityEksStack;
 
   constructor(scope: Construct, id: string, props?: cdk.StageProps) {
     super(scope, id, props);
@@ -43,6 +47,19 @@ export class FidelityAppStage extends cdk.Stage {
     });
     this.dashboardStack = new FidelityDashboardStack(this, 'FidelityDashboardStack', {
       stackName: 'FidelityDashboardStack',
+    });
+    // Kafka + EKS extension (PLAN_KAFKA_EKS.md), demo-window only: deployed
+    // for this week's build/demo, then removed with `cdk destroy`. Merging
+    // this to main makes CodePipeline create the MSK Serverless cluster,
+    // and billing starts when it does.
+    this.kafkaStack = new FidelityKafkaStack(this, 'FidelityKafkaStack', {
+      stackName: 'FidelityKafkaStack',
+    });
+    // Also demo-window only. The EKS control plane bills ~$0.10/hour from the
+    // moment this merges. Tear down EKS before Kafka (it depends on Kafka).
+    this.eksStack = new FidelityEksStack(this, 'FidelityEksStack', {
+      stackName: 'FidelityEksStack',
+      kafka: this.kafkaStack,
     });
   }
 }
