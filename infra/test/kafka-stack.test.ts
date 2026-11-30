@@ -57,39 +57,58 @@ describe('FidelityKafkaStack', () => {
 
   // ---- cluster ------------------------------------------------------------
 
-  test('creates exactly one MSK Serverless cluster named fidelity-ticks', () => {
-    template.resourceCountIs('AWS::MSK::ServerlessCluster', 1);
-    template.hasResourceProperties('AWS::MSK::ServerlessCluster', {
+ provisioned MSK cluster named fidelity-ticks, and no Serverless cluster', () => {
+    template.resourceCountIs('AWS::MSK::Cluster', 1);
+    template.resourceCountIs('AWS::MSK::ServerlessCluster', 0);
+    template.hasResourceProperties('AWS::MSK::Cluster', {
       ClusterName: 'fidelity-ticks',
     });
   });
 
-  test('IAM auth is turned on', () => {
-    template.hasResourceProperties('AWS::MSK::ServerlessCluster', {
-      ClientAuthentication: { Sasl: { Iam: { Enabled: true } } },
+  test('3 kafka.t3.small brokers on the recommended Kafka version', () => {
+    template.hasResourceProperties('AWS::MSK::Cluster', {
+      KafkaVersion: '3.9.x',
+      NumberOfBrokerNodes: 3,
+      BrokerNodeGroupInfo: {
+        InstanceType: 'kafka.t3.small',
+        StorageInfo: { EBSStorageInfo: { VolumeSize: 10 } },
+      },
     });
   });
 
+  test('IAM auth only, with TLS between clients and brokers and between brokers', () => {
+    template.hasResourceProperties('AWS::MSK::Cluster', {
+      ClientAuthentication: { Sasl: { Iam: { Enabled: true } }, Unauthenticated: { Enabled: false } },
+      EncryptionInfo: { EncryptionInTransit: { ClientBroker: 'TLS', InCluster: true } },
+    });
+  });
+
+  test('broker count is a multiple of the zone count, so every zone gets a broker', () => {
+    const cluster = Object.values(template.findResources('AWS::MSK::Cluster'))[0] as any;
+    const zones = cluster.Properties.BrokerNodeGroupInfo.ClientSubnets.length;
+    expect(cluster.Properties.NumberOfBrokerNodes % zones).toBe(0);
+  });
+
   test('uses exactly one subnet in each of the 3 chosen zones, and none elsewhere', () => {
-    const cluster = Object.values(template.findResources('AWS::MSK::ServerlessCluster'))[0] as any;
-    const subnetIds: string[] = cluster.Properties.VpcConfigs[0].SubnetIds;
+    const cluster = Object.values(template.findResources('AWS::MSK::Cluster'))[0] as any;
+    const subnetIds: string[] = cluster.Properties.BrokerNodeGroupInfo.ClientSubnets;
 
     expect(KAFKA_AVAILABILITY_ZONES).toHaveLength(3);
     expect([...subnetIds].sort()).toEqual(KAFKA_AVAILABILITY_ZONES.map(subnetIdFor).sort());
   });
 
-  test('never uses us-east-1e, the zone MSK Serverless is believed not to support in this account', () => {
+  test('never uses us-east-1e (use1-az3 in this account)', () => {
     // us-east-1e maps to use1-az3 in this account (checked 2026-11-29).
     expect(KAFKA_AVAILABILITY_ZONES).not.toContain('us-east-1e');
   });
 
-  test('cluster is attached to the shared fidelity-kafka-clients security group', () => {
+  test('brokers are attached to the shared fidelity-kafka-clients security group', () => {
     template.hasResourceProperties('AWS::EC2::SecurityGroup', {
       GroupName: 'fidelity-kafka-clients',
     });
     const sgLogicalId = Object.keys(template.findResources('AWS::EC2::SecurityGroup'))[0];
-    template.hasResourceProperties('AWS::MSK::ServerlessCluster', {
-      VpcConfigs: [{ SecurityGroups: [{ 'Fn::GetAtt': [sgLogicalId, 'GroupId'] }] }],
+    template.hasResourceProperties('AWS::MSK::Cluster', {
+      BrokerNodeGroupInfo: { SecurityGroups: [{ 'Fn::GetAtt': [sgLogicalId, 'GroupId'] }] },
     });
   });
 
@@ -111,7 +130,7 @@ describe('FidelityKafkaStack', () => {
   });
 
   test('cluster is not retained, so teardown actually deletes it (demo-window build)', () => {
-    const cluster = Object.values(template.findResources('AWS::MSK::ServerlessCluster'))[0] as any;
+    const cluster = Object.values(template.findResources('AWS::MSK::Cluster'))[0] as any;
     expect(cluster.DeletionPolicy).toBeUndefined();
     expect(cluster.UpdateReplacePolicy).toBeUndefined();
   });

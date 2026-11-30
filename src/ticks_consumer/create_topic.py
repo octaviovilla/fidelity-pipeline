@@ -1,6 +1,6 @@
 """Create the market-ticks topic. Runs once as the create-topic Kubernetes Job.
 
-MSK Serverless is only reachable inside the VPC, so this runs on the EKS
+The MSK brokers are only reachable inside the VPC, so this runs on the EKS
 cluster as service account kafka-admin (KafkaAdminPodRole, which can create
 this one topic and nothing else). If the topic already exists, it exits 0,
 so the Job is safe to rerun.
@@ -19,9 +19,9 @@ log = logging.getLogger("create_topic")
 
 TOPIC = os.environ.get("MARKET_TICKS_TOPIC", "market-ticks")
 PARTITIONS = int(os.environ.get("PARTITIONS", "6"))
-# MSK Serverless manages replication itself. 3 is my best guess at what it
-# accepts; not confirmed. If creation fails on replication factor, rerun the
-# Job with REPLICATION_FACTOR set to the value the error asks for.
+# 3 copies of each partition, one per broker. The cluster has 3 brokers
+# (KAFKA_BROKER_COUNT in infra/lib/kafka-stack.ts); a replication factor
+# above the broker count fails.
 REPLICATION_FACTOR = int(os.environ.get("REPLICATION_FACTOR", "3"))
 
 

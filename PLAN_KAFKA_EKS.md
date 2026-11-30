@@ -273,7 +273,7 @@ This is far more expensive per hour than the rest of the repo, which is almost e
 
 **Corrections made along the way:**
 - **Port 9098:** the Kafka security group needs an inbound rule for clients. It now allows 9098 from itself, and the EKS stack adds a rule from the EKS cluster security group. Without this nothing could connect.
-- **Topic and group ARNs** are the cluster ARN plus `/topic/<name>` or `/group/<name>`, not a replacement of `cluster/`.
+- **Topic and group ARNs** replace `cluster` with the resource type: `topic/fidelity-ticks/<uuid>/market-ticks` and `group/fidelity-ticks/<uuid>/ticks-processor`. (The earlier "cluster ARN + `/topic/...`" version was wrong and failed live with `GroupAuthorizationFailedError`.)
 - **Kafka token provider:** `kafka-python` needs an object with a `token()` method, not a function. Fixed in `kafka_publisher.py` and `msk_auth.py`.
 - **IRSA replaced by Pod Identity**, and the EKS L2 construct replaced by L1 constructs (no kubectl Lambda needed with `kubectl apply -k`).
 
@@ -285,3 +285,29 @@ This is far more expensive per hour than the rest of the repo, which is almost e
 - Version pins `kafka-python==2.0.2` (Python ≤3.11 only; fine in the image) and `aws-msk-iam-sasl-signer-python==1.0.1`.
 
 **Demo-time throughput (estimates):** with `SIMULATED_WORK_MS=2`, ~125 msg/s per pod at the 250m CPU limit, so the HPA should reach 4 pods and the replay backlog should take ~35–45 minutes to drain. Live market traffic is ~9 msg/s, which one pod handles easily.
+
+## 14. First live run (2026-11-29, ~5:30–11:00 PM PT)
+
+**Worked:** topic `market-ticks` created with 6 partitions; replay published 247,026 rows (Nov 24) in 38 s with 0 failures; consumer and lag check connected with IAM auth. `describe_topics` showed every partition with 3 in-sync copies, leaders on 6 different brokers.
+
+**Fixed during the run:**
+- Topic/group ARN format (above), deployed through the pipeline.
+- Replay pod `Pending` on `Insufficient memory`: replay cut to one day, 512 Mi request / 900 Mi limit; node group scaled to 2 by hand (the code still says 1, and the node group can't add nodes by itself without a cluster autoscaler).
+- Replay used an unpinned, newer `kafka-python` whose sign-in API differs; `scripts/requirements.txt` now pins 2.0.2. The fix didn't take effect until the image tag changed (`TAG=v2`), because the node reused the cached `v1`. `demo_deploy.sh` should use a new tag on every build.
+
+**Side effect:** the consumer wrote the replayed Nov 24 rows back into the live `MarketTicksV2` table. Same keys, so they overwrote the original rows with identical values plus `source: replay`. Next time, write replayed rows to a separate table.
+
+## 15. Switch to MSK Provisioned (decided 2026-11-29)
+
+**Why:** AWS's pricing page confirms MSK Serverless at $0.75 per cluster-hour, about 98% of the Kafka bill whether or not data flows. Three `kafka.t3.small` brokers should cost far less per hour. Like Serverless, a provisioned cluster can't be paused, so it stays demo-only.
+
+**What changed (`infra/lib/kafka-stack.ts`):** `CfnServerlessCluster` → `CfnCluster` with Kafka `3.9.x` (AWS's recommended version), 3 × `kafka.t3.small`, one per zone, 10 GB EBS each, IAM auth only, TLS client-to-broker and between brokers. Same security group, port 9098 rule, IAM statements and ARN format. `create_topic.py` keeps 3 copies per partition, one per broker. Kafka tests updated.
+
+**Unchanged:** the EKS stack, pod roles, consumer, Jobs, manifests and `demo_deploy.sh` (it reads the broker address from the same `BootstrapBrokerStringSaslIam` field).
+
+**To confirm before deploying:**
+- The `kafka.t3.small` hourly rate on aws.amazon.com/msk/pricing.
+- `kafka.t3.small` accepts only about 1 new connection per broker per second with IAM auth (AWS re:Post). Clients that reconnect quickly may be refused. Fine at this volume.
+- A provisioned cluster takes roughly 20–30 minutes to create, longer than Serverless.
+
+**Deploying it:** tear down the current stacks first. CloudFormation would replace the cluster, and the EKS stack's import of the cluster ARN blocks an in-place update.

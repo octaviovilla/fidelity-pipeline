@@ -1,0 +1,6 @@
+NAME                              CPU(cores)   MEMORY(bytes)   
+lag-check-fnjng                   1m           40Mi            
+ticks-consumer-86c5ddbd4d-5knfm   250m         62Mi            
+ticks-consumer-86c5ddbd4d-8vsbs   250m         61Mi            
+ticks-consumer-86c5ddbd4d-g4d78   251m         58Mi            
+ticks-consumer-86c5ddbd4d-mtpqn   250m         58Mi            

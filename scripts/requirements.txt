@@ -1,3 +1,6 @@
-boto3
-kafka-python
-aws-msk-iam-sasl-signer-python
+boto3==1.44.3
+# Same versions as src/ticks_consumer/requirements.txt. kafka_publisher.py's
+# MSK sign-in was verified against kafka-python 2.0.2; newer versions use a
+# different networking layer and failed to connect from the replay Job.
+kafka-python==2.0.2
+aws-msk-iam-sasl-signer-python==1.0.1
