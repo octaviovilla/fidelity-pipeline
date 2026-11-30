@@ -20,6 +20,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
 
 # OS / editor
 .DS_Store
@@ -38,3 +39,8 @@ cdk.out/
 infra/node_modules/
 infra/cdk.out/
 infra/cdk.context.json
+
+# k8s settings filled in by scripts/demo_deploy.sh (contain account ID, broker
+# addresses). The committed kustomization.yaml files keep their placeholders.
+*.gen
+*.orig
