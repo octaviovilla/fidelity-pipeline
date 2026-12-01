@@ -16,6 +16,33 @@ set -euo pipefail
 REGION=us-east-1
 cd "$(dirname "$0")/.."
 
+# ---------------------------------------------------------------- preflight
+# FidelityStreamStack (the always-on market stream) uses FidelityKafkaStack's
+# client security group and producer policy while Phase 2 is on. If any stack
+# other than FidelityEksStack still imports a Kafka export, deleting Kafka
+# fails partway, after EKS is already gone. Turn Phase 2 off first: empty
+# "mskBootstrapServers" in infra/cdk.json, merge, let the pipeline deploy.
+echo "==> Checking nothing outside the demo still uses FidelityKafkaStack"
+blocked=0
+if aws cloudformation describe-stacks --region "$REGION" --stack-name FidelityKafkaStack >/dev/null 2>&1; then
+  for export_name in $(aws cloudformation list-exports --region "$REGION" \
+      --query "Exports[?ExportingStackId!=null && contains(ExportingStackId, 'stack/FidelityKafkaStack/')].Name" \
+      --output text); do
+    importers=$(aws cloudformation list-imports --region "$REGION" --export-name "$export_name" \
+      --query "Imports" --output text 2>/dev/null || true)
+    for s in $importers; do
+      if [[ "$s" != "FidelityEksStack" ]]; then
+        echo "!! $s still imports $export_name" >&2
+        blocked=1
+      fi
+    done
+  done
+fi
+if [[ $blocked -ne 0 ]]; then
+  echo "Stopped before deleting anything. Turn Phase 2 off first (empty mskBootstrapServers in infra/cdk.json, merge, wait for the pipeline), then rerun." >&2
+  exit 1
+fi
+
 # ---------------------------------------------------------------- evidence
 if ! ls docs/evidence/lag-*.log >/dev/null 2>&1; then
   echo "No lag-check log saved in docs/evidence/. Once the clusters are gone it can't be recovered."
